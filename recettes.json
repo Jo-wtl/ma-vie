@@ -38,7 +38,9 @@
         "Cuire les pâtes dans l’eau sans sel ajouté.",
         "Faire revenir la courgette et l’ail dans l’huile.",
         "Mélanger avec les pâtes, le zeste et le jus de citron."
-      ]
+      ],
+      "image": "https://static.freundin.de/0x97%3A2496x1501/1200x675/images/2026-03/zucchini-zitronen-pasta-jamie-oliver.jpg",
+      "imageSource": "https://www.freundin.de/kochen-blitzrezept-jamie-oliver-zucchini-zitronen-pasta-fuenf-zutaten"
     },
     {
       "id": "poulet",
@@ -77,7 +79,9 @@
         "Cuire le riz et les carottes.",
         "Dorer le poulet avec le thym dans l’huile, puis cuire à cœur.",
         "Servir ensemble."
-      ]
+      ],
+      "image": "https://media.jutarnji.hr/images/slike/2021/12/20/k_23123747_640.jpg",
+      "imageSource": "https://www.jutarnji.hr/dobrahrana/recepti/jednostavna-riza-s-piletinom-dobra-je-ideja-za-rucak-usred-tjedna-ali-i-vikendom-15135276"
     },
     {
       "id": "nouilles",
@@ -121,7 +125,9 @@
         "Cuire les nouilles selon le paquet sans ajouter de sel.",
         "Sauter les légumes émincés avec le gingembre et l’huile.",
         "Ajouter les nouilles et le citron vert."
-      ]
+      ],
+      "image": "https://cdn.cookingwells.com/images/featured_image_row_6_61fd16d2-ee.jpg",
+      "imageSource": "https://cookingwells.com/sesame-ginger-noodle-stir-fry-quick-and-tasty-meal/"
     },
     {
       "id": "tacos",
@@ -175,7 +181,9 @@
         "Mélanger farine, eau et un peu d’huile, diviser en deux et étaler finement. Cuire les galettes à la poêle.",
         "Faire revenir les légumes et les haricots avec le cumin.",
         "Garnir les galettes et ajouter le citron vert."
-      ]
+      ],
+      "image": "https://itsonly.recipes/images/recipeimages/avocado-tacos.webp",
+      "imageSource": "https://itsonly.recipes/view/avocado-tacos"
     },
     {
       "id": "risotto",
@@ -214,7 +222,9 @@
         "Faire revenir l’oignon et les champignons dans l’huile.",
         "Ajouter le riz, puis de l’eau chaude progressivement jusqu’à cuisson.",
         "Terminer avec du persil et du poivre selon le goût."
-      ]
+      ],
+      "image": "https://www.sandravalvassori.com/wp-content/uploads/2024/02/Risotto-Mushroom-2-352-1152x1536.jpg",
+      "imageSource": "https://www.sandravalvassori.com/mushroom-risotto/"
     },
     {
       "id": "poisson",
@@ -253,7 +263,9 @@
         "Préchauffer le four à 180 °C.",
         "Envelopper le poisson avec le citron et l’huile dans du papier cuisson, cuire 15 à 20 minutes selon épaisseur, jusqu’à cuisson à cœur.",
         "Servir avec le riz et les haricots verts cuits."
-      ]
+      ],
+      "image": "https://res.cloudinary.com/rily/image/upload/v1708634839/Rily_Recipe_Cod_en_Pap_2_9ff66894b3.jpg",
+      "imageSource": "https://www.rily.co/recipes/cod-en-papillote/590"
     },
     {
       "id": "semoule",
@@ -292,7 +304,9 @@
         "Couper les légumes, mélanger avec huile et cumin.",
         "Rôtir à 200 °C environ 25 minutes.",
         "Préparer la semoule à l’eau chaude selon le paquet et servir."
-      ]
+      ],
+      "image": "https://cdn.ethnos.gr/imgHandler/875/70e44c1e-9a69-44e0-8746-cdadfc3827f5.jpg",
+      "imageSource": "https://www.ethnos.gr/syntages/article/268996/deyteraxoriskreaskoyskoysmemesogeiakalaxanika"
     }
   ]
 }
