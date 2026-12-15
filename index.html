@@ -146,6 +146,18 @@ textarea{width:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,san
   </div>
 </section>
 
+<section class="view" id="v-table">
+<header class="row"><div><div style="font-size:21px;font-weight:700">ma vie.</div><div class="mute" style="font-size:12px">Cuisine & inspirations</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header>
+<h1 style="font-size:42px;color:var(--ink);margin:24px 0 8px">À table.</h1>
+<p class="mute">Qu’est-ce qu’on mange ?</p>
+<div class="meal-filter" id="meal-filter"></div>
+<button class="btn" id="meal-random">Choisir pour moi</button>
+<p id="meal-status" class="mute" role="status"></p>
+<div id="meal-list"></div>
+<div class="sec"><b>Mes courses</b><span id="meal-count"></span></div>
+<div class="card glass"><div id="meal-shopping"></div><button class="btn ghost" id="meal-copy" style="margin-top:12px">Copier la liste</button><p class="mute" id="meal-copy-status" role="status"></p></div>
+<p class="mute" style="font-size:12px">Recettes sans sel ajouté. Choisis des ingrédients nature et vérifie les étiquettes. Portions indicatives pour une personne, à adapter à tes besoins et consignes personnelles.</p>
+</section>
 </main>
 
 <style>
@@ -159,6 +171,7 @@ nav a[aria-current=page]{color:var(--ink);font-weight:700}
 <nav aria-label="Navigation"><div>
   <a href="#aujourdhui" data-i="droplet" data-l="Aujourd'hui"></a>
   <button class="fab" id="fab" aria-label="Ajouter un verre d'eau" data-i="plus"></button>
+  <a href="#table" data-i="utensils" data-l="À table"></a>
   <a href="#progression" data-i="chart" data-l="Progression"></a>
 </div></nav>
 
@@ -224,6 +237,22 @@ nav a{font-size:12px;min-height:48px;gap:3px}
 nav a[aria-current=page]{background:#ffffff0b;border-radius:18px}
 .fab{width:52px;height:52px;margin-top:0;border:0;box-shadow:0 4px 18px #d8efac20}
 @media(max-width:350px){nav{width:calc(100% - 20px);padding-inline:6px}nav div{grid-template-columns:1fr 56px 1fr}}
+
+/* À table */
+#v-table .meal-card{padding:16px;margin:10px 0;border:1px solid #ffffff26;border-radius:22px;background:#ffffff0b}
+#v-table .meal-card h2{font-size:19px;margin:0 0 5px}
+#v-table .meal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#v-table .meal-actions button{min-height:44px;padding:8px 14px;border:1px solid #ffffff30;border-radius:15px}
+#v-table .meal-actions button[aria-pressed=true]{background:#e6dff5;color:#201b2d}
+#v-table details{margin-top:12px}#v-table summary{cursor:pointer;padding:9px 0}
+#v-table li{margin:6px 0}#v-table .shopping-row{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #ffffff15}
+#v-table input[type=checkbox]{width:21px;height:21px;accent-color:#d8efac;flex:none}
+#v-table .shopping-row:has(input:checked) span{text-decoration:line-through;color:var(--mute)}
+#v-table .meal-filter{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+#v-table .meal-filter button{min-height:44px;border:1px solid #ffffff30;border-radius:22px;padding:0 12px}
+#v-table .meal-filter button[aria-pressed=true]{background:#e6dff5;color:#201b2d}
+nav div{grid-template-columns:1fr 56px 1fr 1fr}nav a{font-size:11px}
+@media(max-width:350px){nav div{grid-template-columns:1fr 48px 1fr 1fr}nav a{font-size:10px}.fab{width:46px;height:46px}}
 </style>
 <script>
 {
@@ -333,7 +362,7 @@ function render(){renderToday();renderProg();renderSet()}
 
 /* Navigation */
 function route(){
-  const v=['aujourdhui','progression','reglages'].includes(location.hash.slice(1))?location.hash.slice(1):'aujourdhui';
+  const v=['aujourdhui','progression','reglages','table'].includes(location.hash.slice(1))?location.hash.slice(1):'aujourdhui';
   for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);
   for(const a of document.querySelectorAll('nav a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   window.scrollTo(0,0);
@@ -382,6 +411,34 @@ if(window.claude&&claude.use){
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
+}
+</script>
+<script>
+/* À table: stockage séparé des routines */
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let state={favorites:{},selected:{},checked:{}}, catalog=[],filter='Toutes',picked=null;
+try{const v=JSON.parse(localStorage.getItem('mavie-meals-v1')||'null');if(v&&v.favorites&&v.selected&&v.checked)state=v}catch{}
+function save(){try{localStorage.setItem('mavie-meals-v1',JSON.stringify(state))}catch{$('meal-status').textContent='Sauvegarde locale indisponible.'}}
+const all=()=>[...new Map([...Object.values(state.favorites),...Object.values(state.selected),...catalog].map(r=>[r.id,r])).values()];
+function shopping(){const sums=new Map();for(const r of Object.values(state.selected))for(const i of r.ingredients){const k=i.name+'|'+i.unit;const old=sums.get(k);sums.set(k,{...i,quantity:(old?.quantity||0)+i.quantity})}return [...sums.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'))}
+function label(i){return i.quantity.toLocaleString('fr-FR')+' '+i.unit+' — '+i.name}
+function render(){
+const filters=['Toutes','Française','Italienne','Asiatique','Mexicaine','Végétarienne','Favoris','Mon menu'];
+$('meal-filter').innerHTML=filters.map(f=>'<button data-filter="'+esc(f)+'" aria-pressed="'+(f===filter)+'">'+esc(f)+'</button>').join('');
+const list=all().filter(r=>filter==='Toutes'?catalog.some(c=>c.id===r.id):filter==='Favoris'?!!state.favorites[r.id]:filter==='Mon menu'?!!state.selected[r.id]:catalog.some(c=>c.id===r.id)&&r.cuisine===filter);
+$('meal-list').innerHTML=list.map(r=>'<article class="meal-card" id="recipe-'+esc(r.id)+'"><h2>'+esc(r.title)+'</h2><div class="mute">'+esc(r.cuisine)+' · '+esc(r.minutes)+' min · 1 personne</div><div class="meal-actions"><button data-meal="'+esc(r.id)+'" data-action="select" aria-pressed="'+!!state.selected[r.id]+'">'+(state.selected[r.id]?'Dans mon menu':'Ajouter au menu')+'</button><button data-meal="'+esc(r.id)+'" data-action="favorite" aria-pressed="'+!!state.favorites[r.id]+'">'+(state.favorites[r.id]?'♥ Favori':'♡ Favori')+'</button></div><details'+(picked===r.id?' open':'')+'><summary>Voir la recette</summary><ul>'+r.ingredients.map(i=>'<li>'+esc(label(i))+'</li>').join('')+'</ul><ol>'+r.steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol></details></article>').join('')||'<p class="mute">Aucune recette ici pour le moment.</p>';
+const rows=shopping();$('meal-count').textContent=Object.keys(state.selected).length+' plat(s)';
+$('meal-shopping').innerHTML=rows.map(([k,i])=>'<label class="shopping-row"><input type="checkbox" data-shop="'+esc(k)+'" '+(state.checked[k]===i.quantity?'checked':'')+'><span>'+esc(label(i))+'</span></label>').join('')||'<p class="mute">Ajoute un plat à ton menu pour préparer tes courses.</p>';
+}
+$('meal-filter').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;picked=null;render()});
+$('meal-list').addEventListener('click',e=>{const b=e.target.closest('[data-meal]');if(!b)return;const r=all().find(r=>r.id===b.dataset.meal);if(!r)return;const target=b.dataset.action==='select'?state.selected:state.favorites;if(target[r.id])delete target[r.id];else target[r.id]=r;save();render()});
+$('meal-shopping').addEventListener('change',e=>{const k=e.target.dataset.shop;if(!k)return;const i=shopping().find(x=>x[0]===k)?.[1];if(e.target.checked&&i)state.checked[k]=i.quantity;else delete state.checked[k];save()});
+$('meal-random').addEventListener('click',()=>{const pool=catalog.filter(r=>r.id!==picked);if(!pool.length)return;picked=pool[Math.floor(Math.random()*pool.length)].id;filter='Toutes';render();$('recipe-'+picked)?.scrollIntoView({block:'start'})});
+$('meal-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shopping().filter(([k,i])=>state.checked[k]!==i.quantity).map(([,i])=>label(i)).join('\n'));$('meal-copy-status').textContent='Liste copiée.'}catch{$('meal-copy-status').textContent='Copie indisponible.'}});
+async function refresh(){try{const response=await fetch('recettes.json');if(!response.ok)throw Error();const v=await response.json();if(!Array.isArray(v.recipes)||!v.recipes.every(r=>typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)))throw Error();catalog=v.recipes;$('meal-status').textContent='';render()}catch{$('meal-status').textContent='Catalogue indisponible. Tes favoris et ton menu restent accessibles.';render()}}
+render();refresh();addEventListener('hashchange',()=>{if(location.hash==='#table')refresh()});
 }
 </script>
 </body>
