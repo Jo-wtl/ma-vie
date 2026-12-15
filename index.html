@@ -54,28 +54,30 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 </style>
 <section class="view" id="v-aujourdhui">
-  <div class="row">
-    <div><div class="mute" style="font-size:13px" id="date"></div><div style="font-size:17px;font-weight:700">Bonjour José</div></div>
-    <div style="display:flex;gap:10px">
+  <header class="row">
+    <div><div class="brand">ma vie<span style="color:#ded6fa">.</span></div><div class="date" id="date"></div></div>
+    <div style="display:flex;gap:8px">
       <a class="round" href="#progression" aria-label="Progression" data-i="calendar"></a>
       <a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a>
     </div>
+  </header>
+  <div class="hero">
+    <h1>Bonjour José.<br><b>Un jour à la fois.</b></h1>
+    <p>Quelques gestes, puis place à ta journée.</p>
   </div>
-  <h1>Tes <b>routines</b><br><b>Une</b> à la fois</h1>
-  <div class="big">
-    <div style="display:flex;align-items:center;gap:8px"><div class="num" id="count">0<span>/4</span></div><div class="vbadge">Fait</div></div>
-    <div style="text-align:right"><div class="mute" style="font-size:12px;margin-bottom:6px" id="stacklab">Rien de coché pour l'instant</div><div class="stack" id="stack"></div></div>
-  </div>
-  <div class="sec"><b>Eau</b><span id="wgoal"></span></div>
+  <div class="sec"><b>Hydratation</b><span id="wgoal"></span></div>
   <div class="card water">
-    <div style="flex:1"><div class="wv" id="wml">0 L</div><div class="segs" id="segs"></div><div class="mute" style="font-size:13px;margin-top:8px" id="wleft"></div></div>
-    <button class="round" style="background:var(--card2)" id="wminus" aria-label="Retirer 250 ml" data-i="minus"></button>
+    <div class="row"><div class="wv" id="wml" aria-live="polite">0 L</div><span class="round" data-i="droplet" aria-hidden="true"></span></div>
+    <div class="segs" id="segs" aria-hidden="true"></div>
+    <div class="mute" style="font-size:13px;margin-top:10px" id="wleft"></div>
+    <div class="water-actions"><button class="water-add" id="wateradd">+ 250 ml</button><button class="round" id="wminus" aria-label="Retirer 250 ml" data-i="minus"></button></div>
   </div>
-  <div class="sec"><b>Routines</b><span>sur 7 jours</span></div>
+  <div class="sec"><b>Mes routines</b><span>À ton rythme</span></div>
   <div class="grid" id="routines"></div>
-  <div class="chips" id="energy"><span class="mute" style="font-size:13px;margin-right:2px">Énergie</span>
+  <div class="sec"><b>Mon énergie</b><span>Facultatif</span></div>
+  <div class="glass energy-panel"><div class="chips" id="energy" role="group" aria-label="Énergie du jour">
     <button class="chip" data-e="low" aria-pressed="false">Basse</button><button class="chip" data-e="medium" aria-pressed="false">Moyenne</button><button class="chip" data-e="good" aria-pressed="false">Bonne</button>
-  </div>
+  </div></div>
 </section>
 
 <style>
@@ -163,6 +165,41 @@ nav a[aria-current=page]{color:var(--ink);font-weight:700}
   <a href="#progression" data-i="chart" data-l="Progression"></a>
 </div></nav>
 
+<style>
+/* Ambient Glass — home sprint */
+body{background:#10121b}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 92% 9%,#8d77b866,transparent 46%),radial-gradient(ellipse at 0% 40%,#d7977760,transparent 48%),radial-gradient(ellipse at 90% 86%,#344b7466,transparent 50%),#10121b}
+body{isolation:isolate;--ink:#faf8ff;--mute:#c5c2d0;--dim:#b3afc3;--line:#ffffff26;--card:#ffffff0b;--card2:#ffffff16;--lime:#d8efac}
+#v-aujourdhui .brand{font-size:21px;font-weight:800;letter-spacing:-1px}
+#v-aujourdhui .date{font-size:12px;color:var(--mute);margin-top:4px}
+#v-aujourdhui .hero{margin:30px 0 24px}
+#v-aujourdhui h1{font-size:clamp(35px,10vw,46px);letter-spacing:-2px;line-height:1.04;font-weight:500;color:var(--ink);margin:0}
+#v-aujourdhui .hero p{font-size:14px;color:var(--mute);margin:12px 0 0}
+#v-aujourdhui .round,.glass{background:#ffffff0d;border:1px solid #ffffff24;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#v-aujourdhui .sec{margin:24px 0 10px}
+#v-aujourdhui .sec b{font-size:16px;letter-spacing:-.3px}
+#v-aujourdhui .water{display:block;padding:20px;border-radius:26px;background:linear-gradient(140deg,#ffffff1e,#ffffff07);border:1px solid #ffffff30;box-shadow:0 12px 36px #00000012;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#v-aujourdhui .wv{font-size:54px;font-weight:500;letter-spacing:-3px;line-height:1.1;font-variant-numeric:tabular-nums}
+#v-aujourdhui .segs i{height:5px;background:#ffffff20}
+#v-aujourdhui .segs i.on{background:#ded6fa}
+.water-actions{display:flex;gap:8px;align-items:center;margin-top:18px}
+.water-add{flex:1;min-height:48px;border-radius:16px;background:#e6dff5;color:#201b2d;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+#v-aujourdhui #wminus{background:#ffffff12!important}
+#v-aujourdhui .rt{min-height:114px;border-radius:22px;border:1px solid #ffffff24;background:linear-gradient(145deg,#ffffff13,#ffffff06);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#v-aujourdhui .rt[aria-pressed=true]{border-color:#d8efac70;background:#d8efac10}
+#v-aujourdhui .rt h3{font-size:15px;letter-spacing:-.25px}
+#v-aujourdhui .rt small{color:var(--mute)}
+#v-aujourdhui .pill{background:#ffffff12;color:var(--mute)}
+#v-aujourdhui .ck{width:36px;height:36px;border-color:#ffffff30}
+#v-aujourdhui .energy-panel{padding:14px;border-radius:22px}
+#v-aujourdhui .chips{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#v-aujourdhui .chip{padding:0 4px;min-height:46px;font-size:13px;border-color:#ffffff28}
+#v-aujourdhui .chip[aria-pressed=true]{background:#e6dff5;color:#201b2d;border-color:#e6dff5}
+nav{z-index:5;background:#181925e8;border:1px solid #ffffff1f;border-bottom:0;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.fab{background:#d8efac;border-color:#171923}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#v-aujourdhui .glass,#v-aujourdhui .rt,#v-aujourdhui .water{background:#242534}}
+@media(max-width:350px){#v-aujourdhui .rt{padding:11px}#v-aujourdhui .rt h3{font-size:14px}}
+</style>
 <script>
 {
 /* Icônes Lucide (licence ISC) */
@@ -218,22 +255,16 @@ function weekCount(k){const now=new Date();const mon=addDays(now,-((now.getDay()
 function renderToday(){
   const d=day(today);
   $('date').textContent=cap(new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));
-  const list=daily();const tot=list.length+1;
-  const got=list.filter(h=>d[h.k]);const wOk=d.waterMl>=settings.goal;
-  $('count').innerHTML=(got.length+(wOk?1:0))+'<span>/'+tot+'</span>';
-  let st=got.map(h=>`<i style="background:${h.c}" role="img" aria-label="${h.t}">${ic(h.i,18,h.ink)}</i>`);
-  if(wOk)st.push(`<i style="background:var(--lime)" role="img" aria-label="Eau">${ic('droplet',18,'#1f2a05')}</i>`);
-  $('stack').innerHTML=st.join('');$('stacklab').textContent=st.length?'Cochées aujourd\'hui':'Rien de coché pour l\'instant';
-  $('wgoal').textContent='objectif '+L(settings.goal);
+  $('wgoal').textContent='Repère '+L(settings.goal);
   $('wml').textContent=L(d.waterMl);
   const n=Math.min(16,Math.ceil(settings.goal/250)),on=Math.floor(d.waterMl/250);
   $('segs').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('');
-  const left=Math.max(0,Math.ceil((settings.goal-d.waterMl)/250));
-  $('wleft').textContent=left?`Encore ${left} verre${left>1?'s':''}`:'Objectif atteint';
+  const glasses=d.waterMl/250;
+  $('wleft').textContent=glasses.toLocaleString('fr-FR')+' verre'+(glasses===1?'':'s')+' enregistré'+(glasses===1?'':'s');
   const w7=last(7);
   $('routines').innerHTML=active().map(h=>{
     const v=!!d[h.k];
-    const badge=h.weekly?`${weekCount(h.k)} / 1`:v?(h.k==='medication'&&d.medicationTime?d.medicationTime.replace(':',' h '):'Fait'):'À faire';
+    const badge=h.weekly?`${weekCount(h.k)} / 1`:v?(h.k==='medication'&&d.medicationTime?d.medicationTime.replace(':',' h '):'Fait'):'Non coché';
     const bst=v||(h.weekly&&weekCount(h.k)>0)?`background:${h.c};color:${h.ink}`:'';
     const sub=h.weekly?'1 par semaine':w7.filter(x=>done(days[x],h.k)).length+' / 7 jours';
     return `<button class="card rt" data-k="${h.k}" aria-pressed="${v}"><span class="row"><span class="pill" style="${bst}">${esc(badge)}</span>${ic(h.i,20,v?h.c:'#8e8e95')}</span><span class="row" style="align-items:flex-end"><span><h3>${h.t}</h3><small>${sub}</small></span><span class="ck">${ic(v?'check':'plus',18,v?'#0e0e10':'#f4f4f5',v?2.5:2)}</span></span></button>`;
@@ -288,6 +319,7 @@ addEventListener('hashchange',route);
 $('routines').addEventListener('click',e=>{const b=e.target.closest('.rt');if(!b)return;const k=b.dataset.k,v=!day(today)[k],p={[k]:v};
   if(k==='medication'){const n=new Date();p.medicationTime=v?pad(n.getHours())+':'+pad(n.getMinutes()):null}setDay(p)});
 $('fab').addEventListener('click',()=>setDay({waterMl:day(today).waterMl+250}));
+$('wateradd').addEventListener('click',()=>setDay({waterMl:day(today).waterMl+250}));
 $('wminus').addEventListener('click',()=>setDay({waterMl:Math.max(0,day(today).waterMl-250)}));
 $('energy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setDay({energy:day(today).energy===b.dataset.e?null:b.dataset.e})});
 $('gplus').addEventListener('click',()=>setSettings({goal:Math.min(4000,settings.goal+250)}));
