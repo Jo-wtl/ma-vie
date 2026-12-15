@@ -13,12 +13,10 @@
 <meta name="apple-mobile-web-app-title" content="Ma Vie">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0e0e10">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0e0e10;--card:#1a1a1d;--card2:#2a2a2f;--line:#2e2e33;--ink:#f4f4f5;--mute:#8e8e95;--dim:#6f6f76;--lime:#c8f169;--lemon:#f5e27a;--violet:#c4b5fd}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 main{max-width:480px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(120px + env(safe-area-inset-bottom))}
@@ -124,7 +122,7 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
 .btn{min-height:48px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 ol{padding-inline-start:1.2em;margin:8px 0 0}ol li{margin:5px 0}
-textarea{width:100%;font:15px/1.4 Manrope,system-ui,sans-serif;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;margin-top:8px}
+textarea{width:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;margin-top:8px}
 </style>
 <section class="view" id="v-reglages">
   <div class="row">
@@ -199,6 +197,15 @@ nav{z-index:5;background:#181925e8;border:1px solid #ffffff1f;border-bottom:0;ba
 .fab{background:#d8efac;border-color:#171923}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#v-aujourdhui .glass,#v-aujourdhui .rt,#v-aujourdhui .water{background:#242534}}
 @media(max-width:350px){#v-aujourdhui .rt{padding:11px}#v-aujourdhui .rt h3{font-size:14px}}
+
+/* Native iOS typography */
+#v-aujourdhui h1{font-weight:500;letter-spacing:-.045em}
+#v-aujourdhui h1 b{font-weight:700}
+#v-aujourdhui .brand{font-weight:700;letter-spacing:-.045em}
+#v-aujourdhui .wv{font-weight:400;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+#v-aujourdhui .water-add{font-weight:600}
+#v-aujourdhui .rt h3{font-weight:600}
+button,input,textarea,select{font-family:inherit}
 </style>
 <script>
 {
