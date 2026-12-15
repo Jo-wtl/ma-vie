@@ -69,7 +69,7 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
     <div class="mute" style="font-size:13px;margin-top:10px" id="wleft"></div>
     <div class="water-actions"><button class="water-add" id="wateradd">+ 250 ml</button><button class="round" id="wminus" aria-label="Retirer 250 ml" data-i="minus"></button></div>
   </div>
-  <div class="sec"><b>Ma marche</b><span>Facultatif</span></div><div class="card walk-card"><div class="row"><div><div class="walk-value" id="walk-steps">—</div><small class="mute">Pas aujourd’hui</small></div><div><div class="walk-value" id="walk-distance">—</div><small class="mute">Distance</small></div></div><p class="mute walk-status" id="walk-status">Aucune donnée importée.</p><details><summary>Importer depuis Apple Santé</summary><p class="mute">Exécute ton raccourci Santé, puis colle les données copiées ici. Elles restent sur cet appareil.</p><textarea id="walk-import" rows="3" placeholder='{"date":"2026-12-15","steps":4200,"km":2.8}' aria-label="Données de marche JSON"></textarea><div class="walk-actions"><button class="btn" id="walk-save">Importer</button><button class="btn ghost" id="walk-clear">Effacer les données de marche</button></div><p id="walk-feedback" role="status" class="mute"></p></details></div><div class="sec"><b>Mes routines</b><span>À ton rythme</span></div>
+  <div class="sec"><b>Mes routines</b><span>À ton rythme</span></div>
   <div class="grid" id="routines"></div>
   <div class="sec"><b>Mon énergie</b><span>Facultatif</span></div>
   <div class="glass energy-panel"><div class="chips" id="energy" role="group" aria-label="Énergie du jour">
@@ -92,7 +92,7 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
 .en{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:64px;margin-top:14px}
 .en i{display:block;border-radius:4px;background:var(--lemon)}.en i.x{background:#2a2a2f;height:6px}
 </style>
-<section class="view" id="v-progression"><header class="row"><div><div class="brand">ma vie.</div><div class="mute">Ton quotidien en un coup d’œil</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header><h1 class="p-title">Ma progression.</h1><div class="p-period"><button data-period="7" aria-pressed="true">7 jours</button><button data-period="14" aria-pressed="false">14 jours</button><button data-period="month" aria-pressed="false">Ce mois</button></div><div class="sec"><b>Hydratation</b></div><div class="card"><div class="p-num" id="wavg"></div><small class="mute" id="p-caption"></small><div class="p-graph" id="wcols"></div><small class="mute" id="wlab" role="status"></small></div><div class="sec"><b>Ma marche</b><span>7 jours</span></div><div class="card walk-card"><div class="walk-value" id="walk-total">—</div><small class="mute">Pas enregistrés sur 7 jours</small><div class="p-graph" id="walk-chart"></div><small class="mute" id="walk-detail" role="status">Sélectionne un jour.</small></div><div class="sec"><b>Mes habitudes</b></div><div class="card" id="reg"></div><div class="sec"><b>Mon calendrier</b><span id="mtitle"></span></div><div class="card"><div class="cal" id="cal"></div><small class="mute" id="p-detail" role="status"></small></div><div class="sec"><b>Mon énergie</b><span>Facultatif</span></div><div class="card" id="en"></div></section>
+<section class="view" id="v-progression"><header class="row"><div><div class="brand">ma vie.</div><div class="mute">Ton quotidien en un coup d’œil</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header><h1 class="p-title">Ma progression.</h1><div class="p-period"><button data-period="7" aria-pressed="true">7 jours</button><button data-period="14" aria-pressed="false">14 jours</button><button data-period="month" aria-pressed="false">Ce mois</button></div><div class="sec"><b>Hydratation</b></div><div class="card"><div class="p-num" id="wavg"></div><small class="mute" id="p-caption"></small><div class="p-graph" id="wcols"></div><small class="mute" id="wlab" role="status"></small></div><div class="sec"><b>Mes habitudes</b></div><div class="card" id="reg"></div><div class="sec"><b>Mon calendrier</b><span id="mtitle"></span></div><div class="card"><div class="cal" id="cal"></div><small class="mute" id="p-detail" role="status"></small></div><div class="sec"><b>Mon énergie</b><span>Facultatif</span></div><div class="card" id="en"></div></section>
 
 <style>
 .set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}
@@ -310,13 +310,38 @@ nav{background:#102745ed}
 nav{background:#102745b8;backdrop-filter:blur(28px) saturate(145%);-webkit-backdrop-filter:blur(28px) saturate(145%);border-color:#d5efff45;box-shadow:inset 0 1px 0 #ffffff1a,0 8px 24px #07172c40}
 body.scroll-quiet nav{background:#102745a0}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#v-aujourdhui .water,#v-aujourdhui .rt,#v-aujourdhui .energy-panel,#v-table .meal-card,#v-table .card,#v-progression .card,nav{background:#17365a}}
-/* Local walking import */
-.walk-card{background:linear-gradient(145deg,#173b65b8,#102745a8);border:1px solid #d5efff45;backdrop-filter:blur(22px) saturate(135%);-webkit-backdrop-filter:blur(22px) saturate(135%);padding:16px;border-radius:24px}
-.walk-value{font-size:30px;font-weight:500;letter-spacing:-.04em;color:#83e1df;font-variant-numeric:tabular-nums}
-.walk-status{font-size:12px;margin:12px 0}
-.walk-card summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600}
-.walk-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.walk-actions button{font-size:12px;min-height:44px}
+
+/* V2.7 — Graphite glass */
+body{--bg:#181818;--ink:#f5f5f3;--mute:#d0d0ce;--dim:#b9b9b7;--line:#ffffff30;--card:#252525b8;--card2:#ffffff16;--lime:#83e1df;background:#181818}
+body::before{background:linear-gradient(180deg,#14141445,#11111180),radial-gradient(ellipse at 68% -12%,#a0a0a0 0%,#626262 23%,transparent 53%),radial-gradient(ellipse at -15% 40%,#080808 0%,transparent 58%),radial-gradient(ellipse at 110% 72%,#414141 0%,transparent 64%),radial-gradient(ellipse at 15% 100%,#777 0%,transparent 48%),#181818}
+#v-aujourdhui .water,#v-table .meal-card,#v-progression .card,#v-table .card,#v-aujourdhui .energy-panel,#v-reglages .card{background:linear-gradient(145deg,#393939ad,#1b1b1bc9);border:1px solid #ffffff32;box-shadow:inset 0 1px 0 #ffffff17,0 8px 24px #00000025;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+#v-aujourdhui .rt{background-color:#242424a8;border-color:#ffffff30}
+#v-aujourdhui .rt[aria-pressed=true]{border-color:#83e1df80}
+#v-aujourdhui .rt[aria-pressed=true] .ck{background:#83e1df;color:#132b2b;border-color:#83e1df}
+#v-aujourdhui .water-add,#v-table #meal-random{background:#e8e8e5;color:#202020}
+#v-aujourdhui .water-add:active,#v-table #meal-random:active{background:#83e1df;color:#132b2b}
+#v-aujourdhui .chip[aria-pressed=true]{background:#83e1df;color:#132b2b;border-color:#83e1df}
+.p-num{color:var(--ink)}.p-track i{background:#bcbcbc}
+nav,body.scroll-quiet nav{background:#242424d9;border-color:#ffffff30;box-shadow:0 8px 28px #00000040}
+nav a[aria-current=page]{color:#83e1df;background:#ffffff0b}
+#v-table .meal-filter button,#v-table .meal-toolbar .ghost{background:#272727a8}
+#v-table .meal-filter button[aria-pressed=true],#v-table .meal-actions button[aria-pressed=true],.p-period button[aria-pressed=true]{background:#83e1df;color:#132b2b}
+#v-table .meal-photo{background:linear-gradient(145deg,#555,#292929)}
+#v-table .meal-photo .photo-fallback{color:#ddd}
+#v-table input[type=checkbox]{accent-color:#83e1df}
+.recipe-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;color:var(--mute);font-size:12px}
+.recipe-meta span{padding:9px 5px;text-align:center;background:#ffffff0b;border-radius:12px}
+.recipe-meta b{display:block;color:var(--ink);font-size:14px}
+.recipe-description{font-size:14px;color:var(--mute);margin:8px 0}
+.recipe-portion{display:flex;align-items:center;justify-content:space-between;margin:12px 0;gap:8px}
+.recipe-portion button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:14px}
+.recipe-portion button:disabled{opacity:.35}
+.recipe-ingredient{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #ffffff12;font-size:14px}
+.recipe-ingredient:has(input:checked) span{text-decoration:line-through;color:var(--mute)}
+.recipe-note{background:#ffffff09;border-radius:14px;padding:12px;margin:10px 0;font-size:14px}
+.recipe-note b{display:block;margin-bottom:4px}
+#v-table details ol{padding-left:22px}#v-table details li{padding-left:4px;margin:12px 0;font-size:14px;line-height:1.55}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#v-aujourdhui .water,#v-table .meal-card,#v-progression .card,#v-table .card,#v-aujourdhui .energy-panel,#v-reglages .card,nav{background:#292929}}
 </style>
 <script>
 {
@@ -466,28 +491,34 @@ if(window.claude&&claude.use){
 {
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let state={favorites:{},selected:{},checked:{}}, catalog=[],filter='Toutes',picked=null;
+let state={favorites:{},selected:{},checked:{}}, catalog=[],filter='Toutes',picked=null; const opened=new Set();
 try{const v=JSON.parse(localStorage.getItem('mavie-meals-v1')||'null');if(v&&v.favorites&&v.selected&&v.checked)state=v}catch{}
+state.portions=state.portions||{};state.prepChecked=state.prepChecked||{};
+const portions=r=>Math.min(8,Math.max(1,Number(state.portions[r.id])||r.servings||1));
+const amount=(r,i)=>Math.round(i.quantity*portions(r)/(r.servings||1)*1000)/1000;
 function save(){try{localStorage.setItem('mavie-meals-v1',JSON.stringify(state))}catch{$('meal-status').textContent='Sauvegarde locale indisponible.'}}
 const all=()=>[...new Map([...Object.values(state.favorites),...Object.values(state.selected),...catalog].map(r=>[r.id,r])).values()];
 function mealPhoto(r){const url=typeof r.image==='string'&&/^https:\/\//.test(r.image)?r.image:'';return '<div class="meal-photo">'+(url?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(url)+'" alt="'+esc('Photo illustrative : '+r.title)+'">':'')+'<span class="photo-fallback">'+window.maVieIcon('utensils',22)+' Illustration à venir</span></div>'}
 $('meal-list').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.hidden=true},true);
-function shopping(){const sums=new Map();for(const r of Object.values(state.selected))for(const i of r.ingredients){const k=i.name+'|'+i.unit;const old=sums.get(k);sums.set(k,{...i,quantity:(old?.quantity||0)+i.quantity})}return [...sums.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'))}
+function shopping(){const sums=new Map();for(const r of Object.values(state.selected))for(const i of r.ingredients){const k=i.name+'|'+i.unit;const old=sums.get(k);sums.set(k,{...i,quantity:Math.round(((old?.quantity||0)+amount(r,i))*1000)/1000})}return [...sums.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name,'fr'))}
 function label(i){return i.quantity.toLocaleString('fr-FR')+' '+i.unit+' — '+i.name}
+function details(r){const n=portions(r);return '<div class="recipe-portion"><button data-portion="-1" data-id="'+esc(r.id)+'" aria-label="Retirer une portion" '+(n<=1?'disabled':'')+'>−</button><b>'+n+' personne'+(n>1?'s':'')+'</b><button data-portion="1" data-id="'+esc(r.id)+'" aria-label="Ajouter une portion" '+(n>=8?'disabled':'')+'>+</button></div><b>Ingrédients</b>'+r.ingredients.map((i,k)=>'<label class="recipe-ingredient"><input type="checkbox" data-prep="'+esc(r.id)+'" data-index="'+k+'" '+(state.prepChecked[r.id]?.[k]?'checked':'')+'><span>'+esc(label({...i,quantity:amount(r,i)}))+'</span></label>').join('')+'<h3>En cuisine</h3><ol>'+r.steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>'+[['Astuce',r.tip],['Alternative',r.alternative],['Conservation',r.storage]].filter(x=>x[1]).map(x=>'<div class="recipe-note"><b>'+x[0]+'</b>'+esc(x[1])+'</div>').join('')}
 function render(){
+document.querySelectorAll('#meal-list details').forEach(d=>{const id=d.closest('article').id.slice(7);if(d.open)opened.add(id);else opened.delete(id)});
 const filters=['Toutes','Française','Italienne','Asiatique','Mexicaine','Végétarienne','Favoris','Mon menu'];
 $('meal-filter').innerHTML=filters.map(f=>'<button data-filter="'+esc(f)+'" aria-pressed="'+(f===filter)+'">'+esc(f)+'</button>').join('');
 const list=all().filter(r=>filter==='Toutes'?catalog.some(c=>c.id===r.id):filter==='Favoris'?!!state.favorites[r.id]:filter==='Mon menu'?!!state.selected[r.id]:catalog.some(c=>c.id===r.id)&&r.cuisine===filter);
-$('meal-list').innerHTML=list.map(r=>'<article class="meal-card" id="recipe-'+esc(r.id)+'">'+mealPhoto(r)+(typeof r.imageSource==='string'&&/^https:\/\//.test(r.imageSource)?'<a class="photo-credit" href="'+esc(r.imageSource)+'" target="_blank" rel="noopener noreferrer">Photo illustrative · source</a>':'')+'<h2>'+esc(r.title)+'</h2><div class="mute">'+esc(r.cuisine)+' · '+esc(r.minutes)+' min · 1 personne</div><div class="meal-actions"><button data-meal="'+esc(r.id)+'" data-action="select" aria-pressed="'+!!state.selected[r.id]+'">'+(window.maVieIcon(state.selected[r.id]?'check':'plus',18)+'<span>'+(state.selected[r.id]?'Dans mon menu':'Ajouter au menu')+'</span>')+'</button><button data-meal="'+esc(r.id)+'" data-action="favorite" aria-pressed="'+!!state.favorites[r.id]+'">'+(window.maVieIcon('heart',18)+'<span>Favori</span>')+'</button></div><details'+(picked===r.id?' open':'')+'><summary>'+window.maVieIcon('chevron',18)+'<span>Voir la recette</span></summary><ul>'+r.ingredients.map(i=>'<li>'+esc(label(i))+'</li>').join('')+'</ul><ol>'+r.steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol></details></article>').join('')||'<p class="mute">Aucune recette ici pour le moment.</p>';
+$('meal-list').innerHTML=list.map(r=>'<article class="meal-card" id="recipe-'+esc(r.id)+'">'+mealPhoto(r)+(typeof r.imageSource==='string'&&/^https:\/\//.test(r.imageSource)?'<a class="photo-credit" href="'+esc(r.imageSource)+'" target="_blank" rel="noopener noreferrer">Photo illustrative · source</a>':'')+'<h2>'+esc(r.title)+'</h2><div class="mute">'+esc(r.cuisine)+' · '+esc(r.minutes)+' min · '+portions(r)+' pers.</div>'+(r.description?'<p class="recipe-description">'+esc(r.description)+'</p>':'')+'<div class="recipe-meta"><span><b>'+esc(r.prepMinutes??'—')+(r.prepMinutes!=null?' min':'')+'</b>Préparation</span><span><b>'+esc(r.cookMinutes??'—')+(r.cookMinutes!=null?' min':'')+'</b>Cuisson</span><span><b>'+esc(r.difficulty||'—')+'</b>Difficulté</span></div><div class="meal-actions"><button data-meal="'+esc(r.id)+'" data-action="select" aria-pressed="'+!!state.selected[r.id]+'">'+(window.maVieIcon(state.selected[r.id]?'check':'plus',18)+'<span>'+(state.selected[r.id]?'Dans mon menu':'Ajouter au menu')+'</span>')+'</button><button data-meal="'+esc(r.id)+'" data-action="favorite" aria-pressed="'+!!state.favorites[r.id]+'">'+(window.maVieIcon('heart',18)+'<span>Favori</span>')+'</button></div><details'+(picked===r.id||opened.has(r.id)?' open':'')+'><summary>'+window.maVieIcon('chevron',18)+'<span>Voir la recette</span></summary>'+details(r)+'</details></article>').join('')||'<p class="mute">Aucune recette ici pour le moment.</p>';
 const rows=shopping();$('meal-count').textContent=Object.keys(state.selected).length+' plat(s)';
 $('meal-shopping').innerHTML=rows.map(([k,i])=>'<label class="shopping-row"><input type="checkbox" data-shop="'+esc(k)+'" '+(state.checked[k]===i.quantity?'checked':'')+'><span>'+esc(label(i))+'</span></label>').join('')||'<p class="mute">Ajoute un plat à ton menu pour préparer tes courses.</p>';
 }
 $('meal-filter').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;picked=null;render()});
-$('meal-list').addEventListener('click',e=>{const b=e.target.closest('[data-meal]');if(!b)return;const r=all().find(r=>r.id===b.dataset.meal);if(!r)return;const target=b.dataset.action==='select'?state.selected:state.favorites;if(target[r.id])delete target[r.id];else target[r.id]=r;save();render()});
+$('meal-list').addEventListener('change',e=>{const b=e.target;if(!b.matches('[data-prep]'))return;const id=b.dataset.prep;state.prepChecked[id]=state.prepChecked[id]||{};state.prepChecked[id][b.dataset.index]=b.checked;save()});
+$('meal-list').addEventListener('click',e=>{const p=e.target.closest('[data-portion]');if(p){const r=all().find(r=>r.id===p.dataset.id);if(!r)return;state.portions[r.id]=Math.max(1,Math.min(8,portions(r)+Number(p.dataset.portion)));delete state.prepChecked[r.id];save();render();return}const b=e.target.closest('[data-meal]');if(!b)return;const r=all().find(r=>r.id===b.dataset.meal);if(!r)return;const target=b.dataset.action==='select'?state.selected:state.favorites;if(target[r.id])delete target[r.id];else target[r.id]=r;save();render()});
 $('meal-shopping').addEventListener('change',e=>{const k=e.target.dataset.shop;if(!k)return;const i=shopping().find(x=>x[0]===k)?.[1];if(e.target.checked&&i)state.checked[k]=i.quantity;else delete state.checked[k];save()});
 $('meal-random').addEventListener('click',()=>{const pool=catalog.filter(r=>r.id!==picked);if(!pool.length)return;picked=pool[Math.floor(Math.random()*pool.length)].id;filter='Toutes';render();$('recipe-'+picked)?.scrollIntoView({block:'start'})});
 $('meal-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shopping().filter(([k,i])=>state.checked[k]!==i.quantity).map(([,i])=>label(i)).join('\n'));$('meal-copy-status').textContent='Liste copiée.'}catch{$('meal-copy-status').textContent='Copie indisponible.'}});
-async function refresh(){try{const response=await fetch('recettes.json');if(!response.ok)throw Error();const v=await response.json();if(!Array.isArray(v.recipes)||!v.recipes.every(r=>typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)))throw Error();catalog=v.recipes;$('meal-status').textContent='';render()}catch{$('meal-status').textContent='Catalogue indisponible. Tes favoris et ton menu restent accessibles.';render()}}
+async function refresh(){try{const response=await fetch('recettes.json');if(!response.ok)throw Error();const v=await response.json();if(!Array.isArray(v.recipes)||!v.recipes.every(r=>typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)))throw Error();catalog=v.recipes;for(const r of catalog){if(state.selected[r.id])state.selected[r.id]=r;if(state.favorites[r.id])state.favorites[r.id]=r}save();$('meal-status').textContent='';render()}catch{$('meal-status').textContent='Catalogue indisponible. Tes favoris et ton menu restent accessibles.';render()}}
 render();refresh();addEventListener('hashchange',()=>{if(location.hash==='#table')refresh()});
 }
 </script>
@@ -502,19 +533,6 @@ document.getElementById('meal-go-shopping').addEventListener('click',()=>{const 
 }
 </script>
 
-<script>
-{
-const $=id=>document.getElementById(id), storageKey='mavie-walking-v1';
-const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-const fmt=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2});
-let walk={};try{const v=JSON.parse(localStorage.getItem(storageKey)||'{}');if(v&&typeof v==='object'&&!Array.isArray(v))walk=v}catch{}
-function valid(v){if(!v||typeof v!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||v.date>dateKey(new Date()))return false;const d=new Date(v.date+'T12:00:00');if(Number.isNaN(d.getTime())||dateKey(d)!==v.date)return false;return (v.steps==null||Number.isSafeInteger(v.steps)&&v.steps>=0&&v.steps<=200000)&&(v.km==null||typeof v.km==='number'&&Number.isFinite(v.km)&&v.km>=0&&v.km<=300)&&(v.steps!=null||v.km!=null)}
-function renderWalk(){const now=new Date(),d=walk[dateKey(now)];$('walk-steps').textContent=d?.steps!=null?fmt(d.steps):'—';$('walk-distance').textContent=d?.km!=null?fmt(d.km)+' km':'—';$('walk-status').textContent=d?'Dernier import aujourd’hui · données locales':'Aucune donnée pour aujourd’hui.';const keys=Array.from({length:7},(_,i)=>{const x=new Date(now);x.setDate(x.getDate()-6+i);return dateKey(x)});const vals=keys.map(k=>walk[k]?.steps),max=Math.max(1,...vals.map(v=>v??0));$('walk-total').textContent=vals.some(v=>v!=null)?fmt(vals.reduce((a,b)=>a+(b??0),0)):'—';$('walk-chart').innerHTML=keys.map((k,i)=>'<button data-walk-day="'+k+'" aria-label="'+k+' : '+(vals[i]!=null?fmt(vals[i])+' pas':'non renseigné')+'"><span class="p-track"><i style="height:'+((vals[i]??0)/max*100)+'%"></i></span><small>'+k.slice(-2)+'</small></button>').join('')}
-$('walk-save').addEventListener('click',()=>{try{const raw=JSON.parse($('walk-import').value),rows=Array.isArray(raw)?raw:[raw];if(!rows.length||rows.length>366||!rows.every(valid))throw Error('format');const next={...walk};for(const v of rows)next[v.date]={steps:v.steps??null,km:v.km??null};localStorage.setItem(storageKey,JSON.stringify(next));walk=next;$('walk-import').value='';$('walk-feedback').textContent='Import enregistré.';renderWalk()}catch{$('walk-feedback').textContent='Import impossible : vérifie la date et les valeurs numériques.'}});
-$('walk-clear').addEventListener('click',()=>{if(!confirm('Effacer uniquement tes données de marche ?'))return;try{localStorage.removeItem(storageKey);walk={};renderWalk();$('walk-feedback').textContent='Données de marche effacées.'}catch{$('walk-feedback').textContent='Suppression impossible.'}});
-$('walk-chart').addEventListener('click',e=>{const b=e.target.closest('[data-walk-day]');if(!b)return;const d=walk[b.dataset.walkDay];$('walk-detail').textContent=b.dataset.walkDay+' · '+(d?[d.steps!=null?fmt(d.steps)+' pas':'',d.km!=null?fmt(d.km)+' km':''].filter(Boolean).join(' · '):'Non renseigné')});
-renderWalk();addEventListener('hashchange',renderWalk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderWalk()});setInterval(renderWalk,60000);
-}
-</script>
+
 </body>
 </html>
