@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "recipes": [
+    {
+      "id": "linguine",
+      "title": "Linguine citron & courgette",
+      "cuisine": "Italienne",
+      "minutes": 20,
+      "servings": 1,
+      "ingredients": [
+        {
+          "name": "Linguine",
+          "quantity": 90,
+          "unit": "g"
+        },
+        {
+          "name": "Courgette",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "Citron",
+          "quantity": 0.5,
+          "unit": "pièce"
+        },
+        {
+          "name": "Ail",
+          "quantity": 1,
+          "unit": "gousse"
+        },
+        {
+          "name": "Huile d’olive",
+          "quantity": 1,
+          "unit": "c. à soupe"
+        }
+      ],
+      "steps": [
+        "Cuire les pâtes dans l’eau sans sel ajouté.",
+        "Faire revenir la courgette et l’ail dans l’huile.",
+        "Mélanger avec les pâtes, le zeste et le jus de citron."
+      ]
+    },
+    {
+      "id": "poulet",
+      "title": "Poulet au thym & riz",
+      "cuisine": "Française",
+      "minutes": 30,
+      "servings": 1,
+      "ingredients": [
+        {
+          "name": "Poulet nature",
+          "quantity": 75,
+          "unit": "g"
+        },
+        {
+          "name": "Riz",
+          "quantity": 85,
+          "unit": "g"
+        },
+        {
+          "name": "Carotte",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "Huile d’olive",
+          "quantity": 1,
+          "unit": "c. à soupe"
+        },
+        {
+          "name": "Thym",
+          "quantity": 1,
+          "unit": "pincée"
+        }
+      ],
+      "steps": [
+        "Cuire le riz et les carottes.",
+        "Dorer le poulet avec le thym dans l’huile, puis cuire à cœur.",
+        "Servir ensemble."
+      ]
+    },
+    {
+      "id": "nouilles",
+      "title": "Nouilles gingembre & légumes",
+      "cuisine": "Asiatique",
+      "minutes": 20,
+      "servings": 1,
+      "ingredients": [
+        {
+          "name": "Nouilles de riz nature",
+          "quantity": 90,
+          "unit": "g"
+        },
+        {
+          "name": "Carotte",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "Courgette",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "Gingembre",
+          "quantity": 5,
+          "unit": "g"
+        },
+        {
+          "name": "Huile de sésame",
+          "quantity": 1,
+          "unit": "c. à soupe"
+        },
+        {
+          "name": "Citron vert",
+          "quantity": 0.5,
+          "unit": "pièce"
+        }
+      ],
+      "steps": [
+        "Cuire les nouilles selon le paquet sans ajouter de sel.",
+        "Sauter les légumes émincés avec le gingembre et l’huile.",
+        "Ajouter les nouilles et le citron vert."
+      ]
+    },
+    {
+      "id": "tacos",
+      "title": "Tacos maison aux légumes",
+      "cuisine": "Mexicaine",
+      "minutes": 30,
+      "servings": 1,
+      "ingredients": [
+        {
+          "name": "Farine de blé",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "Eau",
+          "quantity": 45,
+          "unit": "ml"
+        },
+        {
+          "name": "Poivron",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "Courgette",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "Haricots noirs cuits sans sel",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "name": "Huile d’olive",
+          "quantity": 1,
+          "unit": "c. à soupe"
+        },
+        {
+          "name": "Citron vert",
+          "quantity": 0.5,
+          "unit": "pièce"
+        },
+        {
+          "name": "Cumin",
+          "quantity": 1,
+          "unit": "pincée"
+        }
+      ],
+      "steps": [
+        "Mélanger farine, eau et un peu d’huile, diviser en deux et étaler finement. Cuire les galettes à la poêle.",
+        "Faire revenir les légumes et les haricots avec le cumin.",
+        "Garnir les galettes et ajouter le citron vert."
+      ]
+    },
+    {
+      "id": "risotto",
+      "title": "Risotto aux champignons",
+      "cuisine": "Végétarienne",
+      "minutes": 35,
+      "servings": 1,
+      "ingredients": [
+        {
+          "name": "Riz arborio",
+          "quantity": 90,
+          "unit": "g"
+        },
+        {
+          "name": "Champignons",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "name": "Oignon",
+          "quantity": 0.5,
+          "unit": "pièce"
+        },
+        {
+          "name": "Huile d’olive",
+          "quantity": 1,
+          "unit": "c. à soupe"
+        },
+        {
+          "name": "Persil",
+          "quantity": 1,
+          "unit": "pincée"
+        }
+      ],
+      "steps": [
+        "Faire revenir l’oignon et les champignons dans l’huile.",
+        "Ajouter le riz, puis de l’eau chaude progressivement jusqu’à cuisson.",
+        "Terminer avec du persil et du poivre selon le goût."
+      ]
+    },
+    {
+      "id": "poisson",
+      "title": "Cabillaud en papillote",
+      "cuisine": "Française",
+      "minutes": 30,
+      "servings": 1,
+      "ingredients": [
+        {
+          "name": "Cabillaud nature",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "Riz",
+          "quantity": 85,
+          "unit": "g"
+        },
+        {
+          "name": "Haricots verts",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "name": "Citron",
+          "quantity": 0.5,
+          "unit": "pièce"
+        },
+        {
+          "name": "Huile d’olive",
+          "quantity": 1,
+          "unit": "c. à soupe"
+        }
+      ],
+      "steps": [
+        "Préchauffer le four à 180 °C.",
+        "Envelopper le poisson avec le citron et l’huile dans du papier cuisson, cuire 15 à 20 minutes selon épaisseur, jusqu’à cuisson à cœur.",
+        "Servir avec le riz et les haricots verts cuits."
+      ]
+    },
+    {
+      "id": "semoule",
+      "title": "Semoule aux légumes rôtis",
+      "cuisine": "Végétarienne",
+      "minutes": 30,
+      "servings": 1,
+      "ingredients": [
+        {
+          "name": "Semoule",
+          "quantity": 90,
+          "unit": "g"
+        },
+        {
+          "name": "Carotte",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "Courgette",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "Huile d’olive",
+          "quantity": 1,
+          "unit": "c. à soupe"
+        },
+        {
+          "name": "Cumin",
+          "quantity": 1,
+          "unit": "pincée"
+        }
+      ],
+      "steps": [
+        "Couper les légumes, mélanger avec huile et cumin.",
+        "Rôtir à 200 °C environ 25 minutes.",
+        "Préparer la semoule à l’eau chaude selon le paquet et servir."
+      ]
+    }
+  ]
+}
