@@ -92,25 +92,7 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
 .en{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:64px;margin-top:14px}
 .en i{display:block;border-radius:4px;background:var(--lemon)}.en i.x{background:#2a2a2f;height:6px}
 </style>
-<section class="view" id="v-progression">
-  <div class="row">
-    <div><div class="mute" style="font-size:13px">7 derniers jours</div><div style="font-size:17px;font-weight:700">Progression</div></div>
-    <a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a>
-  </div>
-  <h1>Ta <b>régularité</b><br><b>Sans</b> pression</h1>
-  <div class="big">
-    <div style="display:flex;align-items:center;gap:8px"><div class="num" id="wk">0</div><div class="vbadge" style="background:var(--lime);color:#1f2a05">Coches</div></div>
-    <div class="mute" style="font-size:13px;text-align:right;max-width:52%" id="cmp"></div>
-  </div>
-  <div class="sec"><b>Régularité</b><span>jours sur 7</span></div>
-  <div class="card"><div class="bars" id="reg"></div></div>
-  <div class="sec"><b>Eau</b><span id="wavg"></span></div>
-  <div class="card"><div class="cols" id="wcols"></div><div class="lab7" id="wlab"></div></div>
-  <div class="sec"><b id="mtitle">Ce mois-ci</b><span>plus c'est vert, plus c'est complet</span></div>
-  <div class="card"><div class="cal" id="cal"></div></div>
-  <div class="sec"><b>Énergie</b><span>14 jours</span></div>
-  <div class="card"><div class="en" id="en"></div><div class="mute" style="font-size:12px;margin-top:8px">Tes observations à mettre en regard de ta régularité, pas un diagnostic.</div></div>
-</section>
+<section class="view" id="v-progression"><header class="row"><div><div class="brand">ma vie.</div><div class="mute">Ton quotidien en un coup d’œil</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header><h1 class="p-title">Ma progression.</h1><div class="p-period"><button data-period="7" aria-pressed="true">7 jours</button><button data-period="14" aria-pressed="false">14 jours</button><button data-period="month" aria-pressed="false">Ce mois</button></div><div class="sec"><b>Hydratation</b></div><div class="card"><div class="p-num" id="wavg"></div><small class="mute" id="p-caption"></small><div class="p-graph" id="wcols"></div><small class="mute" id="wlab" role="status"></small></div><div class="sec"><b>Mes habitudes</b></div><div class="card" id="reg"></div><div class="sec"><b>Mon calendrier</b><span id="mtitle"></span></div><div class="card"><div class="cal" id="cal"></div><small class="mute" id="p-detail" role="status"></small></div><div class="sec"><b>Mon énergie</b><span>Facultatif</span></div><div class="card" id="en"></div></section>
 
 <style>
 .set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}
@@ -150,12 +132,12 @@ textarea{width:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,san
 <header class="row"><div><div style="font-size:21px;font-weight:700">ma vie.</div><div class="mute" style="font-size:12px">Cuisine & inspirations</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header>
 <h1 style="font-size:42px;color:var(--ink);margin:24px 0 8px">À table.</h1>
 <p class="mute">Qu’est-ce qu’on mange ?</p>
+<div class="meal-toolbar"><button class="btn" id="meal-random"><span data-i="shuffle"></span><span>Choisir pour moi</span></button><button class="btn ghost" id="meal-go-shopping"><span data-i="bag"></span><span>Mes courses</span></button></div>
 <div class="meal-filter" id="meal-filter"></div>
-<button class="btn" id="meal-random">Choisir pour moi</button>
 <p id="meal-status" class="mute" role="status"></p>
 <div id="meal-list"></div>
-<div class="sec"><b>Mes courses</b><span id="meal-count"></span></div>
-<div class="card glass"><div id="meal-shopping"></div><button class="btn ghost" id="meal-copy" style="margin-top:12px">Copier la liste</button><p class="mute" id="meal-copy-status" role="status"></p></div>
+<div class="sec" id="meal-shopping-heading" tabindex="-1"><b>Mes courses</b><span id="meal-count"></span></div>
+<div class="card glass"><div id="meal-shopping"></div><button class="btn ghost" id="meal-copy" style="margin-top:12px"><span data-i="copy"></span><span>Copier la liste</span></button><p class="mute" id="meal-copy-status" role="status"></p></div>
 <p class="mute" style="font-size:12px">Recettes sans sel ajouté. Choisis des ingrédients nature et vérifie les étiquettes. Portions indicatives pour une personne, à adapter à tes besoins et consignes personnelles.</p>
 </section>
 </main>
@@ -170,10 +152,11 @@ nav a[aria-current=page]{color:var(--ink);font-weight:700}
 </style>
 <nav aria-label="Navigation"><div>
   <a href="#aujourdhui" data-i="droplet" data-l="Aujourd'hui"></a>
-  <button class="fab" id="fab" aria-label="Ajouter un verre d'eau" data-i="plus"></button>
+  
   <a href="#table" data-i="utensils" data-l="À table"></a>
   <a href="#progression" data-i="chart" data-l="Progression"></a>
 </div></nav>
+<button class="fab" id="fab" aria-label="Ajouter un verre d'eau" data-i="plus"></button>
 
 <style>
 /* Ambient Glass — home sprint */
@@ -253,26 +236,48 @@ nav a[aria-current=page]{background:#ffffff0b;border-radius:18px}
 #v-table .meal-filter button[aria-pressed=true]{background:#e6dff5;color:#201b2d}
 nav div{grid-template-columns:1fr 56px 1fr 1fr}nav a{font-size:11px}
 @media(max-width:350px){nav div{grid-template-columns:1fr 48px 1fr 1fr}nav a{font-size:10px}.fab{width:46px;height:46px}}
+
+/* V2.3 — light floating controls */
+nav{width:min(calc(100% - 32px),448px);padding:4px 8px;border-radius:26px;transition:opacity .24s,transform .24s,background .24s}
+nav div{grid-template-columns:repeat(3,minmax(0,1fr));height:52px}
+nav a{min-height:44px;font-size:11px}
+#fab{position:fixed;z-index:6;right:max(16px,calc((100vw - 480px)/2 + 16px));bottom:calc(88px + env(safe-area-inset-bottom));width:54px;height:54px;transition:opacity .24s,transform .24s,background .24s}
+body.scroll-quiet nav{opacity:.42;transform:translate(-50%,7px);background:#181925a0}
+body.scroll-quiet #fab{opacity:.48;transform:translateY(7px)}
+body.scroll-quiet nav:focus-within,body.scroll-quiet #fab:focus-visible{opacity:1}
+#v-table .meal-filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;margin:12px 0;overscroll-behavior-x:contain}
+#v-table .meal-filter::-webkit-scrollbar{display:none}
+#v-table .meal-filter button{flex:none;white-space:nowrap;min-height:42px}
+#v-table .meal-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#v-table .meal-toolbar button{min-height:44px;font-size:14px;padding:10px 15px}
+#v-table .meal-card{padding:14px;margin:9px 0}
+#v-table .meal-card h2{font-size:18px;font-weight:600}
+#v-table .meal-actions{margin-top:9px}
+#v-table .meal-actions button{font-size:13px;padding:8px 11px}
+#v-table details{margin-top:7px}
+#meal-shopping-heading{scroll-margin-top:24px}
+@media(prefers-reduced-motion:reduce){nav,#fab{transition:none}}
+/* Lucide CTA alignment */
+.btn,#v-table .meal-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2;vertical-align:middle}
+.btn>span[data-i]{display:flex;align-items:center;justify-content:center}
+.btn svg,#v-table .meal-actions svg,nav svg{display:block;flex:none;width:18px;height:18px}
+nav svg{width:20px;height:20px}
+nav a span{line-height:1.2;text-align:center}
+#v-table summary{display:flex;align-items:center;gap:8px;list-style:none}
+#v-table summary::-webkit-details-marker{display:none}
+#v-table details[open] summary svg{transform:rotate(180deg)}
+#v-table [data-action=favorite][aria-pressed=true] svg{fill:currentColor}
+#v-table .meal-toolbar{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+#v-table .meal-toolbar button{width:100%;padding-inline:8px}
+.p-title{font-size:clamp(34px,9vw,44px);font-weight:500;letter-spacing:-.045em;margin:24px 0 18px}.p-period{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#ffffff0b;border-radius:22px;border:1px solid #ffffff20}.p-period button{min-height:44px;border-radius:18px;font-size:13px}.p-period button[aria-pressed=true]{background:#e6dff5;color:#201b2d}#v-progression .card{padding:16px;border:1px solid #ffffff24;border-radius:24px;background:linear-gradient(145deg,#ffffff13,#ffffff06)}.p-num{font-size:40px;color:#ded6fa;letter-spacing:-.04em}.p-graph{display:flex;gap:3px;margin:18px 0 10px}.p-graph button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0}.p-track{height:110px;width:75%;border-radius:5px;background:#ffffff09;display:flex;align-items:flex-end;overflow:hidden}.p-track i{display:block;width:100%;background:#ded6fa;border-radius:5px}.p-graph small{font-size:9px;color:var(--mute)}.p-habit+.p-habit{margin-top:16px}.p-label{display:flex;gap:8px;align-items:center;font-size:14px}.p-cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;margin-top:10px}.p-cells span{height:12px;border-radius:4px}.p-day{position:relative;aspect-ratio:1;border-radius:10px;background:#ffffff08;color:var(--ink)}.p-day:disabled{opacity:.3}.p-day.t{outline:1px solid #ded6fa}.p-day i{position:absolute;width:4px;height:4px;background:#ded6fa;border-radius:50%;bottom:4px;left:calc(50% - 2px)}.p-energy{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px}.p-energy span{display:flex;align-items:center;gap:5px}.p-energy i{width:8px;height:8px;border-radius:3px}
 </style>
 <script>
 {
 /* Icônes Lucide (licence ISC) */
-const P={
- citrus:'<path d="M21.66 17.67a1.08 1.08 0 0 1-.04 1.6A12 12 0 0 1 4.73 2.38a1.1 1.1 0 0 1 1.61-.04z"/><path d="M19.65 15.66A8 8 0 0 1 8.35 4.34"/><path d="m14 10-5.5 5.5"/><path d="M14 17.85V10H6.15"/>',
- pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
- droplet:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
- calendar:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
- menu:'<path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/>',
- check:'<path d="M20 6 9 17l-5-5"/>',
- plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
- minus:'<path d="M5 12h14"/>',
- x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
- chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
- pot:'<path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/>',
- utensils:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>'
-};
+const P={"citrus":"<path d=\"M21.66 17.67a1.08 1.08 0 0 1-.04 1.6A12 12 0 0 1 4.73 2.38a1.1 1.1 0 0 1 1.61-.04z\" />\n  <path d=\"M19.65 15.66A8 8 0 0 1 8.35 4.34\" />\n  <path d=\"m14 10-5.5 5.5\" />\n  <path d=\"M14 17.85V10H6.15\" />","pill":"<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\" />\n  <path d=\"m8.5 8.5 7 7\" />","droplet":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\" />","calendar":"<path d=\"M8 2v4\" />\n  <path d=\"M16 2v4\" />\n  <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" />\n  <path d=\"M3 10h18\" />","menu":"<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\" />\n  <line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\" />\n  <line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","plus":"<path d=\"M5 12h14\" />\n  <path d=\"M12 5v14\" />","minus":"<path d=\"M5 12h14\" />","x":"<path d=\"M18 6 6 18\" />\n  <path d=\"m6 6 12 12\" />","chart":"<line x1=\"18\" x2=\"18\" y1=\"20\" y2=\"10\" />\n  <line x1=\"12\" x2=\"12\" y1=\"20\" y2=\"4\" />\n  <line x1=\"6\" x2=\"6\" y1=\"20\" y2=\"14\" />","pot":"<path d=\"M2 12h20\" />\n  <path d=\"M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" />\n  <path d=\"m4 8 16-4\" />\n  <path d=\"m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8\" />","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" />\n  <path d=\"M7 2v20\" />\n  <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />","shuffle":"<path d=\"M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22\" />\n  <path d=\"m18 2 4 4-4 4\" />\n  <path d=\"M2 6h1.9c1.5 0 2.9.9 3.6 2.2\" />\n  <path d=\"M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8\" />\n  <path d=\"m18 14 4 4-4 4\" />","bag":"<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\" />\n  <path d=\"M3 6h18\" />\n  <path d=\"M16 10a4 4 0 0 1-8 0\" />","heart":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" />","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" />\n  <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />","chevron":"<path d=\"m6 9 6 6 6-6\" />"};
 const ic=(n,s=20,c='currentColor',w=2)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
-for(const el of document.querySelectorAll('[data-i]')){const big=el.id==='fab';el.innerHTML=ic(el.dataset.i,big?28:20,big?'#0e0e10':'currentColor',big?2.4:2)+(el.dataset.l?el.dataset.l:'')}
+window.maVieIcon=ic;
+for(const el of document.querySelectorAll('[data-i]')){const big=el.id==='fab';el.innerHTML=ic(el.dataset.i,big?28:20,big?'#0e0e10':'currentColor',big?2.4:2)+(el.dataset.l?'<span>'+el.dataset.l+'</span>':'')}
 
 const H=[
  {k:'lemon',t:'Citron pressé',i:'citrus',c:'#f5e27a',ink:'#2b2400'},
@@ -327,31 +332,27 @@ function renderToday(){
 }
 
 /* Progression */
+let period='7';
 function renderProg(){
-  const w=last(7),prev=[];for(let i=13;i>=7;i--)prev.push(key(addDays(new Date(),-i)));
-  const ks=daily().map(h=>h.k).concat('water');
-  const cnt=arr=>ks.reduce((s,k)=>s+arr.filter(x=>done(days[x],k)).length,0);
-  const a=cnt(w),b=cnt(prev);$('wk').textContent=a;
-  $('cmp').textContent=a>b?`${a-b} de plus que la semaine d'avant.`:a===b?'Autant que la semaine d\'avant.':'Chaque jour compte, sans pression.';
-  const meta={water:{t:'Eau',i:'droplet',c:'#c8f169'}};for(const h of H)meta[h.k]=h;
-  let rows=ks.map(k=>{const n=w.filter(x=>done(days[x],k)).length;const m=meta[k];return `<div class="bar">${ic(m.i,20,m.c)}<span>${m.t}</span><div class="trk"><i style="width:${n/7*100}%;background:${m.c}"></i></div><em>${n}/7</em></div>`});
-  if(!settings.off.restaurant){const r=weekCount('restaurant');rows.push(`<div class="bar">${ic('utensils',20,'#7dd3fc')}<span>Resto</span><div class="trk"><i style="width:${Math.min(1,r)*100}%;background:#7dd3fc"></i></div><em>${r}/1</em></div>`)}
-  $('reg').innerHTML=rows.join('');
-  const vals=w.map(x=>days[x]?days[x].waterMl:0),max=Math.max(settings.goal*1.25,...vals);
-  const f=vals.filter(v=>v>0);$('wavg').textContent=f.length?'moyenne '+L(Math.round(f.reduce((s,v)=>s+v,0)/f.length)):'pas encore de données';
-  $('wcols').innerHTML=vals.map(v=>`<i class="${v>=settings.goal?'':'lo'}" style="height:${v/max*100}%"></i>`).join('')+`<div class="goal" style="bottom:${settings.goal/max*100}%"></div>`;
-  $('wlab').innerHTML=w.map(x=>`<span>${parse(x).toLocaleDateString('fr-FR',{weekday:'short'}).slice(0,3)}</span>`).join('');
-  const now=new Date(),first=new Date(now.getFullYear(),now.getMonth(),1),nd=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
-  $('mtitle').textContent=cap(first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}));
-  let c=['L','M','M','J','V','S','D'].map(x=>`<div class="h">${x}</div>`).join('');
-  for(let i=0;i<(first.getDay()+6)%7;i++)c+='<div></div>';
-  for(let i=1;i<=nd;i++){const k=key(new Date(now.getFullYear(),now.getMonth(),i));const s=days[k]?ks.filter(x=>done(days[k],x)).length/ks.length:0;const fut=k>today;
-    const bg=fut?'transparent':s>0?`color-mix(in srgb,#c8f169 ${20+s*80}%,#1f1f23)`:'#242428';
-    c+=`<div class="${k===today?'t':''}" style="background:${bg};color:${s>=.4?'#1f2a05':'#8e8e95'}">${i}</div>`}
-  $('cal').innerHTML=c;
-  const E={low:33,medium:66,good:100};
-  $('en').innerHTML=last(14).map(x=>{const e=days[x]&&days[x].energy;return e?`<i style="height:${E[e]}%"></i>`:'<i class="x"></i>'}).join('');
+const now=new Date(),first=new Date(now.getFullYear(),now.getMonth(),1),nd=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+const w=period==='month'?Array.from({length:now.getDate()},(_,i)=>key(new Date(now.getFullYear(),now.getMonth(),i+1))):last(Number(period));
+const vals=w.map(k=>days[k]?.waterMl||0),recorded=vals.filter(v=>v>0),max=Math.max(settings.goal,250,...vals);
+$('wavg').textContent=recorded.length?L(Math.round(recorded.reduce((a,b)=>a+b,0)/recorded.length)):'—';
+$('p-caption').textContent=recorded.length?'Moyenne des jours avec eau enregistrée':'Aucune eau enregistrée';
+$('wcols').innerHTML=w.map((k,i)=>'<button data-day="'+k+'" aria-label="'+k+' : '+(vals[i]?L(vals[i]):'non renseigné')+'"><span class="p-track"><i style="height:'+vals[i]/max*100+'%"></i></span><small>'+(w.length<=14||i%5===0?parse(k).getDate():'·')+'</small></button>').join('');
+$('wlab').textContent='Sélectionne un jour pour voir le détail.';
+$('reg').innerHTML=active().map(h=>'<div class="p-habit"><div class="row"><span class="p-label">'+ic(h.i,18,h.c)+esc(h.t)+'</span><span>'+w.filter(k=>days[k]?.[h.k]).length+' j</span></div><div class="p-cells" style="--n:'+w.length+'">'+w.map(k=>'<span title="'+k+'" style="background:'+(days[k]?.[h.k]?h.c:'#ffffff0d')+'"></span>').join('')+'</div></div>').join('')||'Aucune routine active.';
+$('mtitle').textContent=cap(first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}));
+let c=['L','M','M','J','V','S','D'].map(x=>'<div class="h">'+x+'</div>').join('');
+for(let i=0;i<(first.getDay()+6)%7;i++)c+='<div></div>';
+for(let i=1;i<=nd;i++){const k=key(new Date(now.getFullYear(),now.getMonth(),i)),d=days[k],has=d&&(d.waterMl>0||active().some(h=>d[h.k])||d.energy);c+='<button class="p-day '+(k===today?'t':'')+'" data-date="'+k+'" '+(k>today?'disabled':'')+' aria-label="'+k+(has?' : activité renseignée':'')+'">'+i+(has?'<i></i>':'')+'</button>'}
+$('cal').innerHTML=c;$('p-detail').textContent='Un point indique une journée renseignée.';
+const E={low:['Basse','#b7b2c9'],medium:['Moyenne','#ded6fa'],good:['Bonne','#d8efac']};
+$('en').innerHTML='<div class="p-cells" style="--n:'+w.length+'">'+w.map(k=>'<span title="'+k+' : '+(E[days[k]?.energy]?.[0]||'Non renseignée')+'" style="background:'+(E[days[k]?.energy]?.[1]||'#ffffff0d')+'"></span>').join('')+'</div><div class="p-energy">'+Object.values(E).map(e=>'<span><i style="background:'+e[1]+'"></i>'+e[0]+'</span>').join('')+'</div>';
 }
+document.querySelector('.p-period').addEventListener('click',e=>{const b=e.target.closest('[data-period]');if(!b)return;period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderProg()});
+$('wcols').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){const k=b.dataset.day,v=days[k]?.waterMl;$('wlab').textContent=k+' · '+(v>0?L(v):'Non renseigné')}});
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const k=b.dataset.date,d=days[k],items=active().filter(h=>d?.[h.k]).map(h=>h.t);if(d?.waterMl>0)items.push(L(d.waterMl)+' d’eau');$('p-detail').textContent=k+' · '+(items.join(' · ')||'Aucune routine ou eau enregistrée')});
 
 /* Réglages */
 function renderSet(){
@@ -428,7 +429,7 @@ function render(){
 const filters=['Toutes','Française','Italienne','Asiatique','Mexicaine','Végétarienne','Favoris','Mon menu'];
 $('meal-filter').innerHTML=filters.map(f=>'<button data-filter="'+esc(f)+'" aria-pressed="'+(f===filter)+'">'+esc(f)+'</button>').join('');
 const list=all().filter(r=>filter==='Toutes'?catalog.some(c=>c.id===r.id):filter==='Favoris'?!!state.favorites[r.id]:filter==='Mon menu'?!!state.selected[r.id]:catalog.some(c=>c.id===r.id)&&r.cuisine===filter);
-$('meal-list').innerHTML=list.map(r=>'<article class="meal-card" id="recipe-'+esc(r.id)+'"><h2>'+esc(r.title)+'</h2><div class="mute">'+esc(r.cuisine)+' · '+esc(r.minutes)+' min · 1 personne</div><div class="meal-actions"><button data-meal="'+esc(r.id)+'" data-action="select" aria-pressed="'+!!state.selected[r.id]+'">'+(state.selected[r.id]?'Dans mon menu':'Ajouter au menu')+'</button><button data-meal="'+esc(r.id)+'" data-action="favorite" aria-pressed="'+!!state.favorites[r.id]+'">'+(state.favorites[r.id]?'♥ Favori':'♡ Favori')+'</button></div><details'+(picked===r.id?' open':'')+'><summary>Voir la recette</summary><ul>'+r.ingredients.map(i=>'<li>'+esc(label(i))+'</li>').join('')+'</ul><ol>'+r.steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol></details></article>').join('')||'<p class="mute">Aucune recette ici pour le moment.</p>';
+$('meal-list').innerHTML=list.map(r=>'<article class="meal-card" id="recipe-'+esc(r.id)+'"><h2>'+esc(r.title)+'</h2><div class="mute">'+esc(r.cuisine)+' · '+esc(r.minutes)+' min · 1 personne</div><div class="meal-actions"><button data-meal="'+esc(r.id)+'" data-action="select" aria-pressed="'+!!state.selected[r.id]+'">'+(window.maVieIcon(state.selected[r.id]?'check':'plus',18)+'<span>'+(state.selected[r.id]?'Dans mon menu':'Ajouter au menu')+'</span>')+'</button><button data-meal="'+esc(r.id)+'" data-action="favorite" aria-pressed="'+!!state.favorites[r.id]+'">'+(window.maVieIcon('heart',18)+'<span>Favori</span>')+'</button></div><details'+(picked===r.id?' open':'')+'><summary>'+window.maVieIcon('chevron',18)+'<span>Voir la recette</span></summary><ul>'+r.ingredients.map(i=>'<li>'+esc(label(i))+'</li>').join('')+'</ul><ol>'+r.steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol></details></article>').join('')||'<p class="mute">Aucune recette ici pour le moment.</p>';
 const rows=shopping();$('meal-count').textContent=Object.keys(state.selected).length+' plat(s)';
 $('meal-shopping').innerHTML=rows.map(([k,i])=>'<label class="shopping-row"><input type="checkbox" data-shop="'+esc(k)+'" '+(state.checked[k]===i.quantity?'checked':'')+'><span>'+esc(label(i))+'</span></label>').join('')||'<p class="mute">Ajoute un plat à ton menu pour préparer tes courses.</p>';
 }
@@ -439,6 +440,16 @@ $('meal-random').addEventListener('click',()=>{const pool=catalog.filter(r=>r.id
 $('meal-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shopping().filter(([k,i])=>state.checked[k]!==i.quantity).map(([,i])=>label(i)).join('\n'));$('meal-copy-status').textContent='Liste copiée.'}catch{$('meal-copy-status').textContent='Copie indisponible.'}});
 async function refresh(){try{const response=await fetch('recettes.json');if(!response.ok)throw Error();const v=await response.json();if(!Array.isArray(v.recipes)||!v.recipes.every(r=>typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)))throw Error();catalog=v.recipes;$('meal-status').textContent='';render()}catch{$('meal-status').textContent='Catalogue indisponible. Tes favoris et ton menu restent accessibles.';render()}}
 render();refresh();addEventListener('hashchange',()=>{if(location.hash==='#table')refresh()});
+}
+</script>
+
+<script>
+{
+let previous=Math.max(0,window.scrollY),travel=0,direction=0,timer;
+const restore=()=>{document.body.classList.remove('scroll-quiet');travel=0;direction=0};
+addEventListener('scroll',()=>{const y=Math.max(0,window.scrollY),delta=y-previous;previous=y;if(y<30){restore();return}if(Math.sign(delta)!==direction){travel=0;direction=Math.sign(delta)}travel+=Math.abs(delta);if(travel>18){document.body.classList.toggle('scroll-quiet',direction>0);travel=0}clearTimeout(timer);timer=setTimeout(restore,650)},{passive:true});
+addEventListener('hashchange',()=>{restore();previous=Math.max(0,window.scrollY)});
+document.getElementById('meal-go-shopping').addEventListener('click',()=>{const heading=document.getElementById('meal-shopping-heading');heading.focus({preventScroll:true});heading.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
 }
 </script>
 </body>
