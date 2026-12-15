@@ -69,7 +69,7 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
     <div class="mute" style="font-size:13px;margin-top:10px" id="wleft"></div>
     <div class="water-actions"><button class="water-add" id="wateradd">+ 250 ml</button><button class="round" id="wminus" aria-label="Retirer 250 ml" data-i="minus"></button></div>
   </div>
-  <div class="sec"><b>Mes routines</b><span>À ton rythme</span></div>
+  <div class="sec"><b>Ma marche</b><span>Facultatif</span></div><div class="card walk-card"><div class="row"><div><div class="walk-value" id="walk-steps">—</div><small class="mute">Pas aujourd’hui</small></div><div><div class="walk-value" id="walk-distance">—</div><small class="mute">Distance</small></div></div><p class="mute walk-status" id="walk-status">Aucune donnée importée.</p><details><summary>Importer depuis Apple Santé</summary><p class="mute">Exécute ton raccourci Santé, puis colle les données copiées ici. Elles restent sur cet appareil.</p><textarea id="walk-import" rows="3" placeholder='{"date":"2026-12-15","steps":4200,"km":2.8}' aria-label="Données de marche JSON"></textarea><div class="walk-actions"><button class="btn" id="walk-save">Importer</button><button class="btn ghost" id="walk-clear">Effacer les données de marche</button></div><p id="walk-feedback" role="status" class="mute"></p></details></div><div class="sec"><b>Mes routines</b><span>À ton rythme</span></div>
   <div class="grid" id="routines"></div>
   <div class="sec"><b>Mon énergie</b><span>Facultatif</span></div>
   <div class="glass energy-panel"><div class="chips" id="energy" role="group" aria-label="Énergie du jour">
@@ -92,7 +92,7 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
 .en{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:64px;margin-top:14px}
 .en i{display:block;border-radius:4px;background:var(--lemon)}.en i.x{background:#2a2a2f;height:6px}
 </style>
-<section class="view" id="v-progression"><header class="row"><div><div class="brand">ma vie.</div><div class="mute">Ton quotidien en un coup d’œil</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header><h1 class="p-title">Ma progression.</h1><div class="p-period"><button data-period="7" aria-pressed="true">7 jours</button><button data-period="14" aria-pressed="false">14 jours</button><button data-period="month" aria-pressed="false">Ce mois</button></div><div class="sec"><b>Hydratation</b></div><div class="card"><div class="p-num" id="wavg"></div><small class="mute" id="p-caption"></small><div class="p-graph" id="wcols"></div><small class="mute" id="wlab" role="status"></small></div><div class="sec"><b>Mes habitudes</b></div><div class="card" id="reg"></div><div class="sec"><b>Mon calendrier</b><span id="mtitle"></span></div><div class="card"><div class="cal" id="cal"></div><small class="mute" id="p-detail" role="status"></small></div><div class="sec"><b>Mon énergie</b><span>Facultatif</span></div><div class="card" id="en"></div></section>
+<section class="view" id="v-progression"><header class="row"><div><div class="brand">ma vie.</div><div class="mute">Ton quotidien en un coup d’œil</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header><h1 class="p-title">Ma progression.</h1><div class="p-period"><button data-period="7" aria-pressed="true">7 jours</button><button data-period="14" aria-pressed="false">14 jours</button><button data-period="month" aria-pressed="false">Ce mois</button></div><div class="sec"><b>Hydratation</b></div><div class="card"><div class="p-num" id="wavg"></div><small class="mute" id="p-caption"></small><div class="p-graph" id="wcols"></div><small class="mute" id="wlab" role="status"></small></div><div class="sec"><b>Ma marche</b><span>7 jours</span></div><div class="card walk-card"><div class="walk-value" id="walk-total">—</div><small class="mute">Pas enregistrés sur 7 jours</small><div class="p-graph" id="walk-chart"></div><small class="mute" id="walk-detail" role="status">Sélectionne un jour.</small></div><div class="sec"><b>Mes habitudes</b></div><div class="card" id="reg"></div><div class="sec"><b>Mon calendrier</b><span id="mtitle"></span></div><div class="card"><div class="cal" id="cal"></div><small class="mute" id="p-detail" role="status"></small></div><div class="sec"><b>Mon énergie</b><span>Facultatif</span></div><div class="card" id="en"></div></section>
 
 <style>
 .set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}
@@ -310,6 +310,13 @@ nav{background:#102745ed}
 nav{background:#102745b8;backdrop-filter:blur(28px) saturate(145%);-webkit-backdrop-filter:blur(28px) saturate(145%);border-color:#d5efff45;box-shadow:inset 0 1px 0 #ffffff1a,0 8px 24px #07172c40}
 body.scroll-quiet nav{background:#102745a0}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#v-aujourdhui .water,#v-aujourdhui .rt,#v-aujourdhui .energy-panel,#v-table .meal-card,#v-table .card,#v-progression .card,nav{background:#17365a}}
+/* Local walking import */
+.walk-card{background:linear-gradient(145deg,#173b65b8,#102745a8);border:1px solid #d5efff45;backdrop-filter:blur(22px) saturate(135%);-webkit-backdrop-filter:blur(22px) saturate(135%);padding:16px;border-radius:24px}
+.walk-value{font-size:30px;font-weight:500;letter-spacing:-.04em;color:#83e1df;font-variant-numeric:tabular-nums}
+.walk-status{font-size:12px;margin:12px 0}
+.walk-card summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600}
+.walk-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.walk-actions button{font-size:12px;min-height:44px}
 </style>
 <script>
 {
@@ -492,6 +499,21 @@ const restore=()=>{document.body.classList.remove('scroll-quiet');travel=0;direc
 addEventListener('scroll',()=>{const y=Math.max(0,window.scrollY),delta=y-previous;previous=y;if(y<30){restore();return}if(Math.sign(delta)!==direction){travel=0;direction=Math.sign(delta)}travel+=Math.abs(delta);if(travel>18){document.body.classList.toggle('scroll-quiet',direction>0);travel=0}clearTimeout(timer);timer=setTimeout(restore,650)},{passive:true});
 addEventListener('hashchange',()=>{restore();previous=Math.max(0,window.scrollY)});
 document.getElementById('meal-go-shopping').addEventListener('click',()=>{const heading=document.getElementById('meal-shopping-heading');heading.focus({preventScroll:true});heading.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+}
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id), storageKey='mavie-walking-v1';
+const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const fmt=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2});
+let walk={};try{const v=JSON.parse(localStorage.getItem(storageKey)||'{}');if(v&&typeof v==='object'&&!Array.isArray(v))walk=v}catch{}
+function valid(v){if(!v||typeof v!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||v.date>dateKey(new Date()))return false;const d=new Date(v.date+'T12:00:00');if(Number.isNaN(d.getTime())||dateKey(d)!==v.date)return false;return (v.steps==null||Number.isSafeInteger(v.steps)&&v.steps>=0&&v.steps<=200000)&&(v.km==null||typeof v.km==='number'&&Number.isFinite(v.km)&&v.km>=0&&v.km<=300)&&(v.steps!=null||v.km!=null)}
+function renderWalk(){const now=new Date(),d=walk[dateKey(now)];$('walk-steps').textContent=d?.steps!=null?fmt(d.steps):'—';$('walk-distance').textContent=d?.km!=null?fmt(d.km)+' km':'—';$('walk-status').textContent=d?'Dernier import aujourd’hui · données locales':'Aucune donnée pour aujourd’hui.';const keys=Array.from({length:7},(_,i)=>{const x=new Date(now);x.setDate(x.getDate()-6+i);return dateKey(x)});const vals=keys.map(k=>walk[k]?.steps),max=Math.max(1,...vals.map(v=>v??0));$('walk-total').textContent=vals.some(v=>v!=null)?fmt(vals.reduce((a,b)=>a+(b??0),0)):'—';$('walk-chart').innerHTML=keys.map((k,i)=>'<button data-walk-day="'+k+'" aria-label="'+k+' : '+(vals[i]!=null?fmt(vals[i])+' pas':'non renseigné')+'"><span class="p-track"><i style="height:'+((vals[i]??0)/max*100)+'%"></i></span><small>'+k.slice(-2)+'</small></button>').join('')}
+$('walk-save').addEventListener('click',()=>{try{const raw=JSON.parse($('walk-import').value),rows=Array.isArray(raw)?raw:[raw];if(!rows.length||rows.length>366||!rows.every(valid))throw Error('format');const next={...walk};for(const v of rows)next[v.date]={steps:v.steps??null,km:v.km??null};localStorage.setItem(storageKey,JSON.stringify(next));walk=next;$('walk-import').value='';$('walk-feedback').textContent='Import enregistré.';renderWalk()}catch{$('walk-feedback').textContent='Import impossible : vérifie la date et les valeurs numériques.'}});
+$('walk-clear').addEventListener('click',()=>{if(!confirm('Effacer uniquement tes données de marche ?'))return;try{localStorage.removeItem(storageKey);walk={};renderWalk();$('walk-feedback').textContent='Données de marche effacées.'}catch{$('walk-feedback').textContent='Suppression impossible.'}});
+$('walk-chart').addEventListener('click',e=>{const b=e.target.closest('[data-walk-day]');if(!b)return;const d=walk[b.dataset.walkDay];$('walk-detail').textContent=b.dataset.walkDay+' · '+(d?[d.steps!=null?fmt(d.steps)+' pas':'',d.km!=null?fmt(d.km)+' km':''].filter(Boolean).join(' · '):'Non renseigné')});
+renderWalk();addEventListener('hashchange',renderWalk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderWalk()});setInterval(renderWalk,60000);
 }
 </script>
 </body>
