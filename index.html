@@ -92,25 +92,7 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
 .en{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:64px;margin-top:14px}
 .en i{display:block;border-radius:4px;background:var(--lemon)}.en i.x{background:#2a2a2f;height:6px}
 </style>
-<section class="view" id="v-progression">
-  <div class="row">
-    <div><div class="mute" style="font-size:13px">7 derniers jours</div><div style="font-size:17px;font-weight:700">Progression</div></div>
-    <a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a>
-  </div>
-  <h1>Ta <b>régularité</b><br><b>Sans</b> pression</h1>
-  <div class="big">
-    <div style="display:flex;align-items:center;gap:8px"><div class="num" id="wk">0</div><div class="vbadge" style="background:var(--lime);color:#1f2a05">Coches</div></div>
-    <div class="mute" style="font-size:13px;text-align:right;max-width:52%" id="cmp"></div>
-  </div>
-  <div class="sec"><b>Régularité</b><span>jours sur 7</span></div>
-  <div class="card"><div class="bars" id="reg"></div></div>
-  <div class="sec"><b>Eau</b><span id="wavg"></span></div>
-  <div class="card"><div class="cols" id="wcols"></div><div class="lab7" id="wlab"></div></div>
-  <div class="sec"><b id="mtitle">Ce mois-ci</b><span>plus c'est vert, plus c'est complet</span></div>
-  <div class="card"><div class="cal" id="cal"></div></div>
-  <div class="sec"><b>Énergie</b><span>14 jours</span></div>
-  <div class="card"><div class="en" id="en"></div><div class="mute" style="font-size:12px;margin-top:8px">Tes observations à mettre en regard de ta régularité, pas un diagnostic.</div></div>
-</section>
+<section class="view" id="v-progression"><header class="row"><div><div class="brand">ma vie.</div><div class="mute">Ton quotidien en un coup d’œil</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header><h1 class="p-title">Ma progression.</h1><div class="p-period"><button data-period="7" aria-pressed="true">7 jours</button><button data-period="14" aria-pressed="false">14 jours</button><button data-period="month" aria-pressed="false">Ce mois</button></div><div class="sec"><b>Hydratation</b></div><div class="card"><div class="p-num" id="wavg"></div><small class="mute" id="p-caption"></small><div class="p-graph" id="wcols"></div><small class="mute" id="wlab" role="status"></small></div><div class="sec"><b>Mes habitudes</b></div><div class="card" id="reg"></div><div class="sec"><b>Mon calendrier</b><span id="mtitle"></span></div><div class="card"><div class="cal" id="cal"></div><small class="mute" id="p-detail" role="status"></small></div><div class="sec"><b>Mon énergie</b><span>Facultatif</span></div><div class="card" id="en"></div></section>
 
 <style>
 .set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}
@@ -287,6 +269,7 @@ nav a span{line-height:1.2;text-align:center}
 #v-table [data-action=favorite][aria-pressed=true] svg{fill:currentColor}
 #v-table .meal-toolbar{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
 #v-table .meal-toolbar button{width:100%;padding-inline:8px}
+.p-title{font-size:clamp(34px,9vw,44px);font-weight:500;letter-spacing:-.045em;margin:24px 0 18px}.p-period{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#ffffff0b;border-radius:22px;border:1px solid #ffffff20}.p-period button{min-height:44px;border-radius:18px;font-size:13px}.p-period button[aria-pressed=true]{background:#e6dff5;color:#201b2d}#v-progression .card{padding:16px;border:1px solid #ffffff24;border-radius:24px;background:linear-gradient(145deg,#ffffff13,#ffffff06)}.p-num{font-size:40px;color:#ded6fa;letter-spacing:-.04em}.p-graph{display:flex;gap:3px;margin:18px 0 10px}.p-graph button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0}.p-track{height:110px;width:75%;border-radius:5px;background:#ffffff09;display:flex;align-items:flex-end;overflow:hidden}.p-track i{display:block;width:100%;background:#ded6fa;border-radius:5px}.p-graph small{font-size:9px;color:var(--mute)}.p-habit+.p-habit{margin-top:16px}.p-label{display:flex;gap:8px;align-items:center;font-size:14px}.p-cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;margin-top:10px}.p-cells span{height:12px;border-radius:4px}.p-day{position:relative;aspect-ratio:1;border-radius:10px;background:#ffffff08;color:var(--ink)}.p-day:disabled{opacity:.3}.p-day.t{outline:1px solid #ded6fa}.p-day i{position:absolute;width:4px;height:4px;background:#ded6fa;border-radius:50%;bottom:4px;left:calc(50% - 2px)}.p-energy{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px}.p-energy span{display:flex;align-items:center;gap:5px}.p-energy i{width:8px;height:8px;border-radius:3px}
 </style>
 <script>
 {
@@ -349,31 +332,27 @@ function renderToday(){
 }
 
 /* Progression */
+let period='7';
 function renderProg(){
-  const w=last(7),prev=[];for(let i=13;i>=7;i--)prev.push(key(addDays(new Date(),-i)));
-  const ks=daily().map(h=>h.k).concat('water');
-  const cnt=arr=>ks.reduce((s,k)=>s+arr.filter(x=>done(days[x],k)).length,0);
-  const a=cnt(w),b=cnt(prev);$('wk').textContent=a;
-  $('cmp').textContent=a>b?`${a-b} de plus que la semaine d'avant.`:a===b?'Autant que la semaine d\'avant.':'Chaque jour compte, sans pression.';
-  const meta={water:{t:'Eau',i:'droplet',c:'#c8f169'}};for(const h of H)meta[h.k]=h;
-  let rows=ks.map(k=>{const n=w.filter(x=>done(days[x],k)).length;const m=meta[k];return `<div class="bar">${ic(m.i,20,m.c)}<span>${m.t}</span><div class="trk"><i style="width:${n/7*100}%;background:${m.c}"></i></div><em>${n}/7</em></div>`});
-  if(!settings.off.restaurant){const r=weekCount('restaurant');rows.push(`<div class="bar">${ic('utensils',20,'#7dd3fc')}<span>Resto</span><div class="trk"><i style="width:${Math.min(1,r)*100}%;background:#7dd3fc"></i></div><em>${r}/1</em></div>`)}
-  $('reg').innerHTML=rows.join('');
-  const vals=w.map(x=>days[x]?days[x].waterMl:0),max=Math.max(settings.goal*1.25,...vals);
-  const f=vals.filter(v=>v>0);$('wavg').textContent=f.length?'moyenne '+L(Math.round(f.reduce((s,v)=>s+v,0)/f.length)):'pas encore de données';
-  $('wcols').innerHTML=vals.map(v=>`<i class="${v>=settings.goal?'':'lo'}" style="height:${v/max*100}%"></i>`).join('')+`<div class="goal" style="bottom:${settings.goal/max*100}%"></div>`;
-  $('wlab').innerHTML=w.map(x=>`<span>${parse(x).toLocaleDateString('fr-FR',{weekday:'short'}).slice(0,3)}</span>`).join('');
-  const now=new Date(),first=new Date(now.getFullYear(),now.getMonth(),1),nd=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
-  $('mtitle').textContent=cap(first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}));
-  let c=['L','M','M','J','V','S','D'].map(x=>`<div class="h">${x}</div>`).join('');
-  for(let i=0;i<(first.getDay()+6)%7;i++)c+='<div></div>';
-  for(let i=1;i<=nd;i++){const k=key(new Date(now.getFullYear(),now.getMonth(),i));const s=days[k]?ks.filter(x=>done(days[k],x)).length/ks.length:0;const fut=k>today;
-    const bg=fut?'transparent':s>0?`color-mix(in srgb,#c8f169 ${20+s*80}%,#1f1f23)`:'#242428';
-    c+=`<div class="${k===today?'t':''}" style="background:${bg};color:${s>=.4?'#1f2a05':'#8e8e95'}">${i}</div>`}
-  $('cal').innerHTML=c;
-  const E={low:33,medium:66,good:100};
-  $('en').innerHTML=last(14).map(x=>{const e=days[x]&&days[x].energy;return e?`<i style="height:${E[e]}%"></i>`:'<i class="x"></i>'}).join('');
+const now=new Date(),first=new Date(now.getFullYear(),now.getMonth(),1),nd=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+const w=period==='month'?Array.from({length:now.getDate()},(_,i)=>key(new Date(now.getFullYear(),now.getMonth(),i+1))):last(Number(period));
+const vals=w.map(k=>days[k]?.waterMl||0),recorded=vals.filter(v=>v>0),max=Math.max(settings.goal,250,...vals);
+$('wavg').textContent=recorded.length?L(Math.round(recorded.reduce((a,b)=>a+b,0)/recorded.length)):'—';
+$('p-caption').textContent=recorded.length?'Moyenne des jours avec eau enregistrée':'Aucune eau enregistrée';
+$('wcols').innerHTML=w.map((k,i)=>'<button data-day="'+k+'" aria-label="'+k+' : '+(vals[i]?L(vals[i]):'non renseigné')+'"><span class="p-track"><i style="height:'+vals[i]/max*100+'%"></i></span><small>'+(w.length<=14||i%5===0?parse(k).getDate():'·')+'</small></button>').join('');
+$('wlab').textContent='Sélectionne un jour pour voir le détail.';
+$('reg').innerHTML=active().map(h=>'<div class="p-habit"><div class="row"><span class="p-label">'+ic(h.i,18,h.c)+esc(h.t)+'</span><span>'+w.filter(k=>days[k]?.[h.k]).length+' j</span></div><div class="p-cells" style="--n:'+w.length+'">'+w.map(k=>'<span title="'+k+'" style="background:'+(days[k]?.[h.k]?h.c:'#ffffff0d')+'"></span>').join('')+'</div></div>').join('')||'Aucune routine active.';
+$('mtitle').textContent=cap(first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}));
+let c=['L','M','M','J','V','S','D'].map(x=>'<div class="h">'+x+'</div>').join('');
+for(let i=0;i<(first.getDay()+6)%7;i++)c+='<div></div>';
+for(let i=1;i<=nd;i++){const k=key(new Date(now.getFullYear(),now.getMonth(),i)),d=days[k],has=d&&(d.waterMl>0||active().some(h=>d[h.k])||d.energy);c+='<button class="p-day '+(k===today?'t':'')+'" data-date="'+k+'" '+(k>today?'disabled':'')+' aria-label="'+k+(has?' : activité renseignée':'')+'">'+i+(has?'<i></i>':'')+'</button>'}
+$('cal').innerHTML=c;$('p-detail').textContent='Un point indique une journée renseignée.';
+const E={low:['Basse','#b7b2c9'],medium:['Moyenne','#ded6fa'],good:['Bonne','#d8efac']};
+$('en').innerHTML='<div class="p-cells" style="--n:'+w.length+'">'+w.map(k=>'<span title="'+k+' : '+(E[days[k]?.energy]?.[0]||'Non renseignée')+'" style="background:'+(E[days[k]?.energy]?.[1]||'#ffffff0d')+'"></span>').join('')+'</div><div class="p-energy">'+Object.values(E).map(e=>'<span><i style="background:'+e[1]+'"></i>'+e[0]+'</span>').join('')+'</div>';
 }
+document.querySelector('.p-period').addEventListener('click',e=>{const b=e.target.closest('[data-period]');if(!b)return;period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderProg()});
+$('wcols').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){const k=b.dataset.day,v=days[k]?.waterMl;$('wlab').textContent=k+' · '+(v>0?L(v):'Non renseigné')}});
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const k=b.dataset.date,d=days[k],items=active().filter(h=>d?.[h.k]).map(h=>h.t);if(d?.waterMl>0)items.push(L(d.waterMl)+' d’eau');$('p-detail').textContent=k+' · '+(items.join(' · ')||'Aucune routine ou eau enregistrée')});
 
 /* Réglages */
 function renderSet(){
