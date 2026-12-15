@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "recipes": [
     {
       "id": "linguine",
@@ -35,12 +35,21 @@
         }
       ],
       "steps": [
-        "Cuire les pâtes dans l’eau sans sel ajouté.",
-        "Faire revenir la courgette et l’ail dans l’huile.",
-        "Mélanger avec les pâtes, le zeste et le jus de citron."
+        "Porter une grande casserole d’eau à ébullition. Cuire les linguine selon le paquet, sans sel ajouté.",
+        "Laver la courgette et la couper en fines demi-rondelles. Hacher l’ail et prélever le zeste du citron.",
+        "Chauffer l’huile à feu moyen et faire dorer la courgette 6 à 8 min. Ajouter l’ail pendant la dernière minute.",
+        "Réserver deux cuillères d’eau de cuisson avant d’égoutter les pâtes. Les verser dans la poêle avec le jus et le zeste.",
+        "Mélanger 1 à 2 min à feu doux avec l’eau réservée jusqu’à obtenir une sauce brillante."
       ],
       "image": "https://static.freundin.de/0x97%3A2496x1501/1200x675/images/2026-03/zucchini-zitronen-pasta-jamie-oliver.jpg",
-      "imageSource": "https://www.freundin.de/kochen-blitzrezept-jamie-oliver-zucchini-zitronen-pasta-fuenf-zutaten"
+      "imageSource": "https://www.freundin.de/kochen-blitzrezept-jamie-oliver-zucchini-zitronen-pasta-fuenf-zutaten",
+      "prepMinutes": 5,
+      "cookMinutes": 15,
+      "difficulty": "Facile",
+      "description": "Une assiette de pâtes fondantes, lumineuse et citronnée.",
+      "tip": "Prélever uniquement la partie jaune du zeste.",
+      "alternative": "Remplacer les linguine par des spaghetti.",
+      "storage": "Réfrigérer dans une boîte fermée dans les 2 h et consommer sous 48 h."
     },
     {
       "id": "poulet",
@@ -76,12 +85,21 @@
         }
       ],
       "steps": [
-        "Cuire le riz et les carottes.",
-        "Dorer le poulet avec le thym dans l’huile, puis cuire à cœur.",
-        "Servir ensemble."
+        "Rincer le riz et le cuire selon le paquet dans de l’eau sans sel ajouté.",
+        "Éplucher la carotte, la couper en rondelles fines et la cuire à la vapeur 10 à 15 min.",
+        "Couper le poulet en morceaux réguliers. Chauffer l’huile à feu moyen et faire dorer 3 min en remuant.",
+        "Ajouter le thym, réduire le feu et poursuivre la cuisson jusqu’à atteindre 74 °C à cœur. Le temps dépend de la taille des morceaux.",
+        "Égoutter le riz et servir avec les carottes et le jus de cuisson du poulet."
       ],
       "image": "https://media.jutarnji.hr/images/slike/2021/12/20/k_23123747_640.jpg",
-      "imageSource": "https://www.jutarnji.hr/dobrahrana/recepti/jednostavna-riza-s-piletinom-dobra-je-ideja-za-rucak-usred-tjedna-ali-i-vikendom-15135276"
+      "imageSource": "https://www.jutarnji.hr/dobrahrana/recepti/jednostavna-riza-s-piletinom-dobra-je-ideja-za-rucak-usred-tjedna-ali-i-vikendom-15135276",
+      "prepMinutes": 10,
+      "cookMinutes": 20,
+      "difficulty": "Facile",
+      "description": "Un poulet doré au thym, accompagné de riz et de carottes tendres.",
+      "tip": "Laisser dorer le poulet avant de le retourner pour développer les arômes.",
+      "alternative": "Remplacer le thym par du romarin.",
+      "storage": "Refroidir rapidement, notamment le riz, réfrigérer dans l’heure et consommer le lendemain. Réchauffer à cœur une seule fois."
     },
     {
       "id": "nouilles",
@@ -122,12 +140,21 @@
         }
       ],
       "steps": [
-        "Cuire les nouilles selon le paquet sans ajouter de sel.",
-        "Sauter les légumes émincés avec le gingembre et l’huile.",
-        "Ajouter les nouilles et le citron vert."
+        "Préparer les nouilles selon le paquet, égoutter et réserver.",
+        "Tailler la carotte et la courgette en fins bâtonnets. Râper le gingembre.",
+        "Chauffer l’huile de sésame à feu moyen, sans la faire fumer. Faire revenir la carotte 3 min.",
+        "Ajouter la courgette et le gingembre, puis sauter 3 à 4 min en remuant.",
+        "Ajouter les nouilles et un peu d’eau si nécessaire. Mélanger 1 min puis terminer avec le jus de citron vert."
       ],
       "image": "https://cdn.cookingwells.com/images/featured_image_row_6_61fd16d2-ee.jpg",
-      "imageSource": "https://cookingwells.com/sesame-ginger-noodle-stir-fry-quick-and-tasty-meal/"
+      "imageSource": "https://cookingwells.com/sesame-ginger-noodle-stir-fry-quick-and-tasty-meal/",
+      "prepMinutes": 8,
+      "cookMinutes": 12,
+      "difficulty": "Facile",
+      "description": "Des nouilles sautées avec des légumes croquants et du gingembre frais.",
+      "tip": "Tailler les légumes de même épaisseur pour une cuisson régulière.",
+      "alternative": "Remplacer le citron vert par du citron jaune.",
+      "storage": "Réfrigérer dans les 2 h et consommer sous 48 h."
     },
     {
       "id": "tacos",
@@ -178,12 +205,21 @@
         }
       ],
       "steps": [
-        "Mélanger farine, eau et un peu d’huile, diviser en deux et étaler finement. Cuire les galettes à la poêle.",
-        "Faire revenir les légumes et les haricots avec le cumin.",
-        "Garnir les galettes et ajouter le citron vert."
+        "Mélanger farine, eau et une petite partie de l’huile. Pétrir 2 min, couvrir et laisser reposer 5 min.",
+        "Diviser la pâte en deux par portion et étaler chaque boule finement.",
+        "Cuire chaque galette dans une poêle chaude sèche environ 1 min par face, jusqu’à apparition de taches dorées. Garder sous un linge.",
+        "Couper le poivron et la courgette en dés. Faire revenir dans le reste d’huile 6 à 8 min à feu moyen.",
+        "Ajouter les haricots égouttés et le cumin, réchauffer 2 min. Garnir les galettes et presser le citron vert."
       ],
       "image": "https://itsonly.recipes/images/recipeimages/avocado-tacos.webp",
-      "imageSource": "https://itsonly.recipes/view/avocado-tacos"
+      "imageSource": "https://itsonly.recipes/view/avocado-tacos",
+      "prepMinutes": 15,
+      "cookMinutes": 15,
+      "difficulty": "Intermédiaire",
+      "description": "Des galettes souples faites maison et une garniture parfumée au cumin.",
+      "tip": "Garder les galettes sous un linge pour éviter qu’elles sèchent.",
+      "alternative": "Remplacer le poivron par de la courgette.",
+      "storage": "Conserver garniture et galettes séparément au réfrigérateur sous 48 h, après refroidissement rapide."
     },
     {
       "id": "risotto",
@@ -219,12 +255,21 @@
         }
       ],
       "steps": [
-        "Faire revenir l’oignon et les champignons dans l’huile.",
-        "Ajouter le riz, puis de l’eau chaude progressivement jusqu’à cuisson.",
-        "Terminer avec du persil et du poivre selon le goût."
+        "Émincer l’oignon et les champignons. Faire chauffer une casserole d’eau à part.",
+        "Faire revenir l’oignon dans l’huile 3 min à feu moyen, ajouter les champignons et cuire 5 min.",
+        "Verser le riz arborio et remuer 1 min jusqu’à ce que les grains deviennent légèrement translucides.",
+        "Ajouter l’eau chaude louche après louche, en remuant régulièrement et en attendant son absorption. Compter environ 18 à 20 min selon le riz.",
+        "Goûter la texture, ajouter un peu d’eau pour obtenir une consistance souple et terminer avec le persil."
       ],
       "image": "https://www.sandravalvassori.com/wp-content/uploads/2024/02/Risotto-Mushroom-2-352-1152x1536.jpg",
-      "imageSource": "https://www.sandravalvassori.com/mushroom-risotto/"
+      "imageSource": "https://www.sandravalvassori.com/mushroom-risotto/",
+      "prepMinutes": 10,
+      "cookMinutes": 25,
+      "difficulty": "Intermédiaire",
+      "description": "Un riz crémeux aux champignons, sans bouillon salé.",
+      "tip": "Ne pas rincer l’arborio : son amidon donne le crémeux.",
+      "alternative": "Utiliser des champignons de Paris ou des pleurotes.",
+      "storage": "Refroidir le riz rapidement, réfrigérer dans l’heure et consommer le lendemain."
     },
     {
       "id": "poisson",
@@ -260,18 +305,27 @@
         }
       ],
       "steps": [
-        "Préchauffer le four à 180 °C.",
-        "Envelopper le poisson avec le citron et l’huile dans du papier cuisson, cuire 15 à 20 minutes selon épaisseur, jusqu’à cuisson à cœur.",
-        "Servir avec le riz et les haricots verts cuits."
+        "Préchauffer le four à 180 °C. Lancer la cuisson du riz selon le paquet.",
+        "Déposer le cabillaud sur du papier cuisson, ajouter l’huile et le citron. Fermer soigneusement la papillote.",
+        "Enfourner 15 à 20 min selon l’épaisseur, jusqu’à ce que le poisson atteigne 63 °C à cœur.",
+        "Cuire les haricots verts à la vapeur environ 8 à 12 min selon leur taille.",
+        "Ouvrir la papillote avec précaution pour éviter la vapeur. Servir avec le riz et les haricots."
       ],
       "image": "https://res.cloudinary.com/rily/image/upload/v1708634839/Rily_Recipe_Cod_en_Pap_2_9ff66894b3.jpg",
-      "imageSource": "https://www.rily.co/recipes/cod-en-papillote/590"
+      "imageSource": "https://www.rily.co/recipes/cod-en-papillote/590",
+      "prepMinutes": 10,
+      "cookMinutes": 20,
+      "difficulty": "Facile",
+      "description": "Un cabillaud moelleux au citron, cuit dans son propre jus.",
+      "tip": "Fermer la papillote sans écraser le poisson pour laisser circuler la vapeur.",
+      "alternative": "Remplacer le cabillaud par du colin nature.",
+      "storage": "Réfrigérer rapidement et consommer le lendemain, en refroidissant le riz dans l’heure."
     },
     {
       "id": "semoule",
       "title": "Semoule aux légumes rôtis",
       "cuisine": "Végétarienne",
-      "minutes": 30,
+      "minutes": 35,
       "servings": 1,
       "ingredients": [
         {
@@ -301,12 +355,21 @@
         }
       ],
       "steps": [
-        "Couper les légumes, mélanger avec huile et cumin.",
-        "Rôtir à 200 °C environ 25 minutes.",
-        "Préparer la semoule à l’eau chaude selon le paquet et servir."
+        "Préchauffer le four à 200 °C. Laver les légumes et les couper en morceaux réguliers.",
+        "Mélanger les carottes avec l’huile et le cumin. Étaler sur une plaque, enfourner 10 min.",
+        "Ajouter les courgettes, mélanger et poursuivre 15 min jusqu’à ce que les légumes soient tendres et dorés.",
+        "Préparer la semoule dans un saladier avec la quantité d’eau chaude indiquée sur le paquet. Couvrir puis laisser gonfler.",
+        "Égrainer à la fourchette et servir avec les légumes rôtis."
       ],
       "image": "https://cdn.ethnos.gr/imgHandler/875/70e44c1e-9a69-44e0-8746-cdadfc3827f5.jpg",
-      "imageSource": "https://www.ethnos.gr/syntages/article/268996/deyteraxoriskreaskoyskoysmemesogeiakalaxanika"
+      "imageSource": "https://www.ethnos.gr/syntages/article/268996/deyteraxoriskreaskoyskoysmemesogeiakalaxanika",
+      "prepMinutes": 10,
+      "cookMinutes": 25,
+      "difficulty": "Facile",
+      "description": "Une semoule légère et des légumes rôtis au cumin.",
+      "tip": "Éviter de superposer les légumes sur la plaque pour qu’ils dorent.",
+      "alternative": "Remplacer la courgette par du poivron.",
+      "storage": "Réfrigérer dans les 2 h et consommer sous 48 h."
     }
   ]
 }
