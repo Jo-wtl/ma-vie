@@ -150,11 +150,11 @@ textarea{width:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,san
 <header class="row"><div><div style="font-size:21px;font-weight:700">ma vie.</div><div class="mute" style="font-size:12px">Cuisine & inspirations</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header>
 <h1 style="font-size:42px;color:var(--ink);margin:24px 0 8px">À table.</h1>
 <p class="mute">Qu’est-ce qu’on mange ?</p>
+<div class="meal-toolbar"><button class="btn" id="meal-random">Choisir pour moi</button><button class="btn ghost" id="meal-go-shopping">Mes courses</button></div>
 <div class="meal-filter" id="meal-filter"></div>
-<button class="btn" id="meal-random">Choisir pour moi</button>
 <p id="meal-status" class="mute" role="status"></p>
 <div id="meal-list"></div>
-<div class="sec"><b>Mes courses</b><span id="meal-count"></span></div>
+<div class="sec" id="meal-shopping-heading" tabindex="-1"><b>Mes courses</b><span id="meal-count"></span></div>
 <div class="card glass"><div id="meal-shopping"></div><button class="btn ghost" id="meal-copy" style="margin-top:12px">Copier la liste</button><p class="mute" id="meal-copy-status" role="status"></p></div>
 <p class="mute" style="font-size:12px">Recettes sans sel ajouté. Choisis des ingrédients nature et vérifie les étiquettes. Portions indicatives pour une personne, à adapter à tes besoins et consignes personnelles.</p>
 </section>
@@ -170,10 +170,11 @@ nav a[aria-current=page]{color:var(--ink);font-weight:700}
 </style>
 <nav aria-label="Navigation"><div>
   <a href="#aujourdhui" data-i="droplet" data-l="Aujourd'hui"></a>
-  <button class="fab" id="fab" aria-label="Ajouter un verre d'eau" data-i="plus"></button>
+  
   <a href="#table" data-i="utensils" data-l="À table"></a>
   <a href="#progression" data-i="chart" data-l="Progression"></a>
 </div></nav>
+<button class="fab" id="fab" aria-label="Ajouter un verre d'eau" data-i="plus"></button>
 
 <style>
 /* Ambient Glass — home sprint */
@@ -253,6 +254,27 @@ nav a[aria-current=page]{background:#ffffff0b;border-radius:18px}
 #v-table .meal-filter button[aria-pressed=true]{background:#e6dff5;color:#201b2d}
 nav div{grid-template-columns:1fr 56px 1fr 1fr}nav a{font-size:11px}
 @media(max-width:350px){nav div{grid-template-columns:1fr 48px 1fr 1fr}nav a{font-size:10px}.fab{width:46px;height:46px}}
+
+/* V2.3 — light floating controls */
+nav{width:min(calc(100% - 32px),448px);padding:4px 8px;border-radius:26px;transition:opacity .24s,transform .24s,background .24s}
+nav div{grid-template-columns:repeat(3,minmax(0,1fr));height:52px}
+nav a{min-height:44px;font-size:11px}
+#fab{position:fixed;z-index:6;right:max(16px,calc((100vw - 480px)/2 + 16px));bottom:calc(88px + env(safe-area-inset-bottom));width:54px;height:54px;transition:opacity .24s,transform .24s,background .24s}
+body.scroll-quiet nav{opacity:.42;transform:translate(-50%,7px);background:#181925a0}
+body.scroll-quiet #fab{opacity:.48;transform:translateY(7px)}
+body.scroll-quiet nav:focus-within,body.scroll-quiet #fab:focus-visible{opacity:1}
+#v-table .meal-filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;margin:12px 0;overscroll-behavior-x:contain}
+#v-table .meal-filter::-webkit-scrollbar{display:none}
+#v-table .meal-filter button{flex:none;white-space:nowrap;min-height:42px}
+#v-table .meal-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#v-table .meal-toolbar button{min-height:44px;font-size:14px;padding:10px 15px}
+#v-table .meal-card{padding:14px;margin:9px 0}
+#v-table .meal-card h2{font-size:18px;font-weight:600}
+#v-table .meal-actions{margin-top:9px}
+#v-table .meal-actions button{font-size:13px;padding:8px 11px}
+#v-table details{margin-top:7px}
+#meal-shopping-heading{scroll-margin-top:24px}
+@media(prefers-reduced-motion:reduce){nav,#fab{transition:none}}
 </style>
 <script>
 {
@@ -439,6 +461,16 @@ $('meal-random').addEventListener('click',()=>{const pool=catalog.filter(r=>r.id
 $('meal-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shopping().filter(([k,i])=>state.checked[k]!==i.quantity).map(([,i])=>label(i)).join('\n'));$('meal-copy-status').textContent='Liste copiée.'}catch{$('meal-copy-status').textContent='Copie indisponible.'}});
 async function refresh(){try{const response=await fetch('recettes.json');if(!response.ok)throw Error();const v=await response.json();if(!Array.isArray(v.recipes)||!v.recipes.every(r=>typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)))throw Error();catalog=v.recipes;$('meal-status').textContent='';render()}catch{$('meal-status').textContent='Catalogue indisponible. Tes favoris et ton menu restent accessibles.';render()}}
 render();refresh();addEventListener('hashchange',()=>{if(location.hash==='#table')refresh()});
+}
+</script>
+
+<script>
+{
+let previous=Math.max(0,window.scrollY),travel=0,direction=0,timer;
+const restore=()=>{document.body.classList.remove('scroll-quiet');travel=0;direction=0};
+addEventListener('scroll',()=>{const y=Math.max(0,window.scrollY),delta=y-previous;previous=y;if(y<30){restore();return}if(Math.sign(delta)!==direction){travel=0;direction=Math.sign(delta)}travel+=Math.abs(delta);if(travel>18){document.body.classList.toggle('scroll-quiet',direction>0);travel=0}clearTimeout(timer);timer=setTimeout(restore,650)},{passive:true});
+addEventListener('hashchange',()=>{restore();previous=Math.max(0,window.scrollY)});
+document.getElementById('meal-go-shopping').addEventListener('click',()=>{const heading=document.getElementById('meal-shopping-heading');heading.focus({preventScroll:true});heading.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
 }
 </script>
 </body>
