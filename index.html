@@ -292,6 +292,16 @@ nav div{grid-template-columns:repeat(3,minmax(0,1fr))}
 #v-table .meal-photo img:not([hidden])+.photo-fallback{visibility:hidden}
 #v-table .meal-card h2{font-size:21px;letter-spacing:-.4px}
 #v-table .photo-credit{display:block;color:var(--mute);font-size:10px;text-decoration:none;margin:-5px 0 8px}#v-table .meal-photo img[hidden]{display:none}
+/* V2.5.1 — electric blue mesh */
+body::before{background:linear-gradient(180deg,#07172c66,#07172c80),radial-gradient(ellipse at 92% 3%,#c5efff 0%,#39b9fa 18%,transparent 48%),radial-gradient(ellipse at 33% 65%,#c5efff 0%,#39b9fa 23%,transparent 56%),radial-gradient(ellipse at 0% 27%,#218fe5 0%,transparent 48%),radial-gradient(ellipse at 100% 80%,#20559b 0%,transparent 65%),#142c57}
+body{--bg:#142c57;--ink:#f7fbff;--mute:#e1edf9;--dim:#d2e7fa}
+#v-aujourdhui .water{background:linear-gradient(140deg,#10355cce,#102745b8);border-color:#a6ddff66}
+#v-aujourdhui .rt{background-color:#102745a8}
+#v-table .meal-card,#v-progression .card{background:linear-gradient(145deg,#163d68db,#102745d4);border-color:#b4e5ff45}
+#v-aujourdhui .energy-panel{background:#102745be}
+nav{background:#102745ed}
+#v-table .meal-filter button,#v-table .meal-toolbar .ghost{background:#102745aa}
+#v-table .meal-filter button[aria-pressed=true]{background:#83e1df;color:#092b35}
 </style>
 <script>
 {
