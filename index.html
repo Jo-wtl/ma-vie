@@ -302,6 +302,14 @@ body{--bg:#142c57;--ink:#f7fbff;--mute:#e1edf9;--dim:#d2e7fa}
 nav{background:#102745ed}
 #v-table .meal-filter button,#v-table .meal-toolbar .ghost{background:#102745aa}
 #v-table .meal-filter button[aria-pressed=true]{background:#83e1df;color:#092b35}
+/* V2.5.2 — blue glass */
+#v-aujourdhui .water,#v-aujourdhui .rt,#v-aujourdhui .energy-panel,#v-table .meal-card,#v-table .card,#v-progression .card{backdrop-filter:blur(22px) saturate(135%);-webkit-backdrop-filter:blur(22px) saturate(135%);border:1px solid #d5efff45;box-shadow:inset 0 1px 0 #ffffff20,0 8px 24px #07172c24}
+#v-aujourdhui .water{background:linear-gradient(145deg,#173b65ad,#10274596)}
+#v-aujourdhui .rt{background-color:#1027459c}
+#v-table .meal-card,#v-progression .card,#v-table .card,#v-aujourdhui .energy-panel{background:linear-gradient(145deg,#173b65b8,#102745a8)}
+nav{background:#102745b8;backdrop-filter:blur(28px) saturate(145%);-webkit-backdrop-filter:blur(28px) saturate(145%);border-color:#d5efff45;box-shadow:inset 0 1px 0 #ffffff1a,0 8px 24px #07172c40}
+body.scroll-quiet nav{background:#102745a0}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#v-aujourdhui .water,#v-aujourdhui .rt,#v-aujourdhui .energy-panel,#v-table .meal-card,#v-table .card,#v-progression .card,nav{background:#17365a}}
 </style>
 <script>
 {
