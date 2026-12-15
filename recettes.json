@@ -89,6 +89,8 @@
         "Ajouter le thym, réduire le feu et poursuivre la cuisson jusqu’à atteindre 74 °C à cœur. Le temps dépend de la taille des morceaux.",
         "Égoutter le riz et servir avec les carottes et le jus de cuisson du poulet."
       ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Chicken_and_rice.jpg",
+      "imageSource": "https://commons.wikimedia.org/wiki/File:Chicken_and_rice.jpg",
       "prepMinutes": 10,
       "cookMinutes": 20,
       "difficulty": "Facile",
