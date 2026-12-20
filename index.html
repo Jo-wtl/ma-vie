@@ -73,8 +73,34 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
     <div class="mute" style="font-size:13px;margin-top:10px" id="wleft"></div>
     <div class="water-actions"><button class="water-add" id="wateradd">+ 250 ml</button><button class="round" id="wminus" aria-label="Retirer 250 ml" data-i="minus"></button></div>
   </div>
-  <div class="sec"><b>Mes routines</b><span>À ton rythme</span></div>
+  <div id="routine-heading" class="sec"><b>Mes routines</b><span>À ton rythme</span></div>
   <div class="grid" id="routines"></div>
+  <section id="food">
+    <div class="sec"><b>Mon alimentation</b></div>
+    <div class="grid">
+      <div class="card rt" id="home-food">
+        <div class="row"><b>Repas maison</b><span data-i="pot"></span></div>
+        <strong id="stock" aria-live="polite"></strong><small>En stock</small>
+        <div class="food-actions"><button data-food="eat" id="eat" aria-label="Manger une portion">− 1</button><button data-food="prep" aria-label="Ajouter ou corriger les portions">Stock +</button></div>
+      </div>
+      <div class="card rt" id="fun-food">
+        <div class="row"><b>Repas plaisir</b><span data-i="utensils"></span></div>
+        <strong id="fun-count" aria-live="polite"></strong><small>Repère · 1 à 2</small>
+        <div class="food-actions"><button data-food="minus" id="fun-minus" aria-label="Retirer un repas plaisir du jour">−</button><button data-food="plus" aria-label="Ajouter un repas plaisir">+</button></div>
+      </div>
+    </div>
+    <dialog id="prep" aria-labelledby="prep-title">
+      <div class="row"><b id="prep-title">Repas maison</b><button id="prep-close" class="round" aria-label="Fermer">×</button></div>
+      <form id="prep-form">
+        <label for="qty">Portions préparées</label>
+        <input id="qty" type="number" inputmode="numeric" min="1" step="1" required value="4">
+        <button class="btn">Ajouter au stock</button>
+      </form>
+      <p class="mute" id="food-detail"></p>
+      <button class="btn ghost" data-food="undo" id="food-undo">Annuler un repas maison</button>
+      <button class="btn ghost" data-food="correct" id="food-correct">Retirer une portion préparée</button>
+    </dialog>
+  </section>
   <div class="sec"><b>Mon énergie</b><span>Facultatif</span></div>
   <div class="glass energy-panel"><div class="chips" id="energy" role="group" aria-label="Énergie du jour">
     <button class="chip" data-e="low" aria-pressed="false">Basse</button><button class="chip" data-e="medium" aria-pressed="false">Moyenne</button><button class="chip" data-e="good" aria-pressed="false">Bonne</button>
@@ -96,7 +122,7 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
 .en{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:64px;margin-top:14px}
 .en i{display:block;border-radius:4px;background:var(--lemon)}.en i.x{background:#2a2a2f;height:6px}
 </style>
-<section class="view" id="v-progression"><header class="row"><div><div class="brand">ma vie.</div><div class="mute">Ton quotidien en un coup d’œil</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header><h1 class="p-title">Ma progression.</h1><div class="p-period"><button data-period="7" aria-pressed="true">7 jours</button><button data-period="14" aria-pressed="false">14 jours</button><button data-period="month" aria-pressed="false">Ce mois</button></div><div class="sec"><b>Hydratation</b></div><div class="card"><div class="p-num" id="wavg"></div><small class="mute" id="p-caption"></small><div class="p-graph" id="wcols"></div><small class="mute" id="wlab" role="status"></small></div><div class="sec"><b>Mes habitudes</b></div><div class="card" id="reg"></div><div class="sec"><b>Mon calendrier</b><span id="mtitle"></span></div><div class="card"><div class="cal" id="cal"></div><small class="mute" id="p-detail" role="status"></small></div><div class="sec"><b>Mon énergie</b><span>Facultatif</span></div><div class="card" id="en"></div></section>
+<section class="view" id="v-progression"><header class="row"><div><div class="brand">ma vie.</div><div class="mute">Ton quotidien en un coup d’œil</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header><h1 class="p-title">Ma progression.</h1><div class="p-period"><button data-period="7" aria-pressed="true">7 jours</button><button data-period="14" aria-pressed="false">14 jours</button><button data-period="month" aria-pressed="false">Ce mois</button></div><div class="sec"><b>Hydratation</b></div><div class="card"><div class="p-num" id="wavg"></div><small class="mute" id="p-caption"></small><div class="p-graph" id="wcols"></div><small class="mute" id="wlab" role="status"></small></div><section id="food-report"><div class="sec"><b>Mes repas</b><span id="prepared"></span></div><div class="card ring-wrap" id="meals-ring"></div></section><div class="sec"><b>Mes habitudes</b></div><div class="card" id="reg"></div><div class="sec"><b>Mon calendrier</b><span id="mtitle"></span></div><div class="card"><div class="cal" id="cal"></div><small class="mute" id="p-detail" role="status"></small></div><div class="sec"><b>Mon énergie</b><span>Facultatif</span></div><div class="card ring-wrap" id="en"></div></section>
 
 <style>
 .set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}
@@ -121,9 +147,9 @@ textarea{width:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,san
     <div id="toggles"></div>
   </div>
   <div class="sec"><b>Rappel du matin</b></div>
-  <div class="card"><div class="mute" style="font-size:14px">L'app Rappels de l'iPhone s'en charge, à régler une fois :</div>
-    <ol><li>Ouvre <b>Rappels</b>, crée « Citron + médicament ».</li><li>Touche ⓘ, active <b>Date</b> et <b>Heure</b> : 8 h 10.</li><li><b>Répéter</b> : tous les jours.</li></ol></div>
-  <div class="sec"><b>Synchronisation privée</b><span>V3.0</span></div>
+  <div class="card"><div class="mute" style="font-size:14px">Option iPhone · Si tu reçois déjà un rappel à 8 h, inutile de le doubler.</div>
+    <ol><li>Ouvre <b>Rappels</b>, crée « Médicament ».</li><li>Touche ⓘ, active <b>Date</b> et <b>Heure</b> : 8 h 00.</li><li><b>Répéter</b> : tous les jours.</li></ol></div>
+  <div class="sec"><b>Synchronisation privée</b><span>V3.0.1 · test</span></div>
   <div class="card cloud-panel">
     <form id="cloud-login" method="post">
       <p class="mute">Chaque compte a son propre espace. Les données du mode local restent sur cet appareil.</p>
@@ -175,7 +201,7 @@ textarea{width:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,san
 <div class="card glass"><div id="meal-shopping"></div><button class="btn ghost" id="meal-copy" style="margin-top:12px"><span data-i="copy"></span><span>Copier la liste</span></button><p class="mute" id="meal-copy-status" role="status"></p></div>
 <p class="mute" style="font-size:12px">Recettes sans sel ajouté. Choisis des ingrédients nature et vérifie les étiquettes. Portions indicatives pour une personne, à adapter à tes besoins et consignes personnelles.</p>
 </section>
-</main><dialog id="cook-dialog" aria-labelledby="cook-title"><div class="cook-shell"><header class="row"><button class="cook-topbar-btn" id="cook-prev" aria-label="Étape précédente"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span id="cook-count" class="mute" aria-live="polite" aria-atomic="true"></span><button class="cook-topbar-btn" id="cook-close" autofocus aria-label="Fermer et reprendre plus tard"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header><div id="cook-progress" class="cook-progress"></div><div class="cook-content"><p id="cook-recipe" class="mute"></p><h1 id="cook-title"></h1><p id="cook-instruction"></p><details id="cook-ingredients"><summary>Ingrédients et quantités</summary><ul id="cook-list"></ul></details><div id="cook-timer-box" class="card"><div class="row"><label for="cook-minutes">Minuteur (min)</label><input id="cook-minutes" type="number" min="1" max="180" inputmode="numeric" value="5"></div><div id="cook-clock" role="timer">05:00</div><div class="row"><button class="btn" id="cook-timer">Démarrer</button><button class="btn ghost" id="cook-reset">Réinitialiser</button></div><p id="cook-timer-status" role="status" class="mute"></p></div><p id="cook-status" role="status" class="mute"></p></div><footer><button class="btn" id="cook-next">Étape suivante</button><button class="btn ghost" id="cook-done" hidden>Valider « J’ai cuisiné »</button></footer></div></dialog>
+</main><dialog id="cook-dialog" aria-labelledby="cook-title"><div class="cook-shell"><header class="row"><button class="cook-topbar-btn" id="cook-prev" aria-label="Étape précédente"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span id="cook-count" class="mute" aria-live="polite" aria-atomic="true"></span><button class="cook-topbar-btn" id="cook-close" autofocus aria-label="Fermer et reprendre plus tard"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header><div id="cook-progress" class="cook-progress"></div><div class="cook-content"><p id="cook-recipe" class="mute"></p><h1 id="cook-title"></h1><p id="cook-instruction"></p><details id="cook-ingredients"><summary>Ingrédients et quantités</summary><ul id="cook-list"></ul></details><div id="cook-timer-box" class="card"><div class="row"><label for="cook-minutes">Minuteur (min)</label><input id="cook-minutes" type="number" min="1" max="180" inputmode="numeric" value="5"></div><div id="cook-clock" role="timer">05:00</div><div class="row"><button class="btn" id="cook-timer">Démarrer</button><button class="btn ghost" id="cook-reset">Réinitialiser</button></div><p id="cook-timer-status" role="status" class="mute"></p></div><p id="cook-status" role="status" class="mute"></p></div><footer><button class="btn" id="cook-next">Étape suivante</button><button class="btn ghost" id="cook-done" hidden>Ajouter au stock</button></footer></div></dialog>
 
 <style>
 nav{position:fixed;left:0;right:0;bottom:0;background:#17171a;border-radius:34px 34px 0 0;padding:0 16px calc(12px + env(safe-area-inset-bottom))}
@@ -447,6 +473,37 @@ nav a:active{scale:.95}
 #cloud-status[data-state=ok]{color:#88e3da}
 #cloud-status[data-state=error]{color:#ffb5a1}
 </style>
+<style>
+#routine-heading[hidden],#food [hidden],#food[hidden],#food-report[hidden]{display:none!important}
+#food .rt{min-width:0;gap:4px}
+#food .rt:only-child,#food .rt:has(+[hidden]),#food [hidden]+.rt{grid-column:1/-1}
+#food #home-food{background:linear-gradient(145deg,#34797261,#ffffff08)}
+#food #fun-food{background:linear-gradient(145deg,#ce79504a,#ffffff08)}
+#food .rt b{font-size:14px;letter-spacing:-.3px}
+#food .rt svg{width:17px;height:17px}
+#food .rt strong{font-size:clamp(16px,4.4vw,20px);font-weight:550;letter-spacing:-.5px;margin-top:8px}
+#food .rt small{color:var(--mute);font-size:12px}
+.food-actions{display:flex;gap:6px;padding-top:8px;margin-top:auto}
+.food-actions button{background:#ffffff10;border:1px solid #ffffff27;border-radius:22px;min-width:44px;min-height:44px;font-size:16px}
+.food-actions button+button{flex:1;background:#83e1df;color:#152523;font-weight:650;font-size:14px}
+#fun-food button+button{background:#fdba88;font-size:22px}
+#food button:disabled{opacity:.42}
+#prep{margin:auto;padding:20px;width:min(92vw,390px);border:1px solid #ffffff25;border-radius:26px;background:#242525;color:var(--ink)}
+#prep::backdrop{background:#0009;backdrop-filter:blur(8px)}
+#prep form{display:grid;grid-template-columns:1fr 72px;gap:12px;align-items:center;margin:16px 0}
+#prep input{width:100%;padding:10px;font-size:18px;border:1px solid #ffffff24;border-radius:14px;background:#131414;color:white;text-align:center}
+#prep .btn{grid-column:1/-1;width:100%;margin-top:6px;font-size:14px}
+#prep p{font-size:13px;margin:18px 0 6px}
+.ring-wrap{display:grid;grid-template-columns:minmax(90px,38%) 1fr;align-items:center;gap:16px}
+.ring-wrap small{grid-column:1/-1}
+.ring{display:grid;place-items:center;aspect-ratio:1;border-radius:50%}
+.ring>div{background:#242525;border-radius:50%;width:77%;aspect-ratio:1;display:grid;place-content:center;text-align:center;font-size:12px;color:var(--mute)}
+.ring strong{font-weight:500;letter-spacing:-1px;font-size:28px;color:var(--ink)}
+.legend>div{display:flex;gap:8px;align-items:center;font-size:14px;padding:8px 0}
+.legend i{width:9px;height:9px;border-radius:50%;flex:none}
+.legend b{margin-left:auto;font-variant-numeric:tabular-nums}
+@media(max-width:365px){#food .rt svg{display:none}#food .rt{padding:9px}.food-actions{gap:3px}.food-actions button+button{padding:0 3px}.ring-wrap{gap:10px}}
+</style>
 <script src="cloud.js?v=6"></script>
 <script>
 {
@@ -459,8 +516,8 @@ for(const el of document.querySelectorAll('[data-i]')){const big=el.id==='fab';e
 const H=[
  {k:'lemon',t:'Citron pressé',i:'citrus',c:'#f5e27a',ink:'#2b2400'},
  {k:'medication',t:'Médicament',i:'pill',c:'#c4b5fd',ink:'#241a4d'},
- {k:'cooked',t:"J'ai cuisiné",i:'pot',c:'#fdba74',ink:'#3d1d00'},
- {k:'restaurant',t:'Resto',i:'utensils',c:'#7dd3fc',ink:'#082f49',weekly:1}
+ {k:'cooked',t:'Repas maison',food:true,i:'pot',c:'#83e1df',ink:'#3d1d00'},
+ {k:'restaurant',t:'Repas plaisir',food:true,i:'utensils',c:'#fdba88',ink:'#082f49'}
 ];
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -475,18 +532,95 @@ let days={},settings={type:'settings',goal:1500,off:{}},today=key(new Date()),re
 const account=window.maVieAccount;
 const day=k=>days[k]||{type:'day',date:k,lemon:false,medication:false,waterMl:0,cooked:false,restaurant:false};
 const active=()=>H.filter(h=>!settings.off[h.k]);
-const daily=()=>active().filter(h=>!h.weekly);
+const daily=()=>active().filter(h=>!h.food);
 
 function save(k,obj){
   try{account.write('mavie:'+k,obj);return true}
   catch{$('where').textContent='échec de sauvegarde';window.maVieToast?.('Écriture locale impossible.','error');return false}
 }
 function setDay(p){if(!ready)return false;const d=Object.assign({},day(today),p);if(!save('d'+today,d))return false;days[today]=d;render();return true}
-window.maVieMarkCooked=()=>{if(!ready)return false;today=key(new Date());return setDay({cooked:true})};
+window.maVieMarkCooked=n=>{if(!ready)return false;today=key(new Date());return addStock(n)};
 function setSettings(p){if(!ready)return;const next={...settings,...p};if(save('settings',next)){settings=next;render()}}
 const last=n=>{const a=[];for(let i=n-1;i>=0;i--)a.push(key(addDays(new Date(),-i)));return a};
 const done=(d,k)=>!!d&&(k==='water'?d.waterMl>=settings.goal:!!d[k]);
-function weekCount(k){const now=new Date();const mon=addDays(now,-((now.getDay()+6)%7));let n=0;for(let i=0;i<7;i++)if(done(days[key(addDays(mon,i))],k))n++;return n}
+// Les compteurs sont rattachés à la journée pour la synchro et la progression.
+const count=v=>Number.isSafeInteger(v)&&v>=0?v:0;
+const treats=d=>count(d?.pleasure??Number(!!d?.restaurant));
+function totals(records){
+  let prepared=0,eaten=0,pleasure=0;
+  for(const d of records){
+    prepared+=count(d?.prepared);eaten+=count(d?.eaten);pleasure+=treats(d);
+  }
+  return {prepared,eaten,pleasure,stock:Math.max(0,prepared-eaten)};
+}
+function weekDates(date){
+  const n=(date.getDay()+6)%7;
+  return Array.from({length:n+1},(_,i)=>key(addDays(date,i-n)));
+}
+function stock(){return totals(Object.keys(days).filter(k=>k<=today).map(k=>days[k])).stock}
+function addStock(n){
+  if(!count(n))return false;
+  return setDay({prepared:count(day(today).prepared)+n,cooked:true});
+}
+function changeFood(action){
+  today=key(new Date());
+  const d=day(today),eaten=count(d.eaten);
+  if(action==='eat')return stock()>0&&setDay({eaten:eaten+1});
+  if(action==='undo')return eaten>0&&setDay({eaten:eaten-1});
+  if(action==='correct')return stock()>0&&count(d.prepared)>0&&setDay({prepared:d.prepared-1,cooked:d.prepared>1});
+  if(action==='plus'||action==='minus'){
+    const pleasure=treats(d)+(action==='plus'?1:-1);
+    return pleasure>=0&&setDay({pleasure,restaurant:pleasure>0});
+  }
+  return false;
+}
+function renderFood(){
+  const d=day(today),n=stock(),week=totals(weekDates(parse(today)).map(k=>days[k]));
+  $('food').hidden=!!(settings.off.cooked&&settings.off.restaurant);
+  $('home-food').hidden=!!settings.off.cooked;
+  $('fun-food').hidden=!!settings.off.restaurant;
+  $('stock').textContent=n+' portion'+(n>1?'s':'');
+  $('fun-count').textContent=week.pleasure+' cette semaine';
+  $('eat').disabled=!n;
+  $('fun-minus').disabled=!treats(d);
+  $('food-undo').disabled=!count(d.eaten);
+  $('food-correct').disabled=!count(d.prepared)||!n;
+  $('food-detail').textContent='Aujourd’hui · '+count(d.prepared)+' préparée(s) · '+count(d.eaten)+' mangée(s)';
+}
+$('food').addEventListener('click',e=>{
+  const action=e.target.closest('[data-food]')?.dataset.food;
+  if(!action)return;
+  if(action==='prep'){$('qty').value='4';$('prep').showModal();return}
+  if(changeFood(action)){
+    if($('prep').open)$('prep').close();
+    window.maVieToast?.(({eat:'Repas maison enregistré',minus:'Repas plaisir retiré',plus:'Repas plaisir ajouté',undo:'Portion remise en stock',correct:'Stock corrigé'})[action],'success');
+  }
+});
+$('prep-form').addEventListener('submit',e=>{
+  e.preventDefault();today=key(new Date());
+  if(addStock(Number($('qty').value))){$('prep').close();window.maVieToast?.('Portions ajoutées au stock','success')}
+});
+$('prep-close').onclick=()=>$('prep').close();
+function ring(id,parts,unit,empty){
+  const total=parts.reduce((s,p)=>s+p[1],0);
+  let angle=0;
+  const stops=parts.filter(p=>p[1]).map(([,n,color])=>{
+    const from=angle;angle+=n/total*360;return color+' '+from+'deg '+angle+'deg';
+  });
+  const bg=total?'conic-gradient('+stops.join(',')+')':'#ffffff17';
+  $(id).innerHTML='<div class="ring" style="background:'+bg+'"><div><strong>'+total+'</strong>'+unit+'</div></div><div class="legend">'+
+    parts.map(([label,n,color])=>'<div><i style="background:'+color+'"></i>'+label+'<b>'+n+'</b></div>').join('')+'</div>';
+  if(!total)$(id).insertAdjacentHTML('beforeend','<small class="mute">'+empty+'</small>');
+}
+function foodChart(w){
+  const m=totals(w.map(k=>days[k]));
+  const parts=[];
+  if(!settings.off.cooked)parts.push(['Maison',m.eaten,'#83e1df']);
+  if(!settings.off.restaurant)parts.push(['Plaisir',m.pleasure,'#fdba88']);
+  $('food-report').hidden=!parts.length;
+  ring('meals-ring',parts,'repas','Enregistre un premier repas sur Aujourd’hui.');
+  $('prepared').textContent=settings.off.cooked?'':m.prepared+' portion'+(m.prepared>1?'s préparées':' préparée');
+}
 
 /* Aujourd'hui */
 function renderToday(){
@@ -499,11 +633,13 @@ function renderToday(){
   const glasses=d.waterMl/250;
   $('wleft').textContent=glasses.toLocaleString('fr-FR')+' verre'+(glasses===1?'':'s')+' enregistré'+(glasses===1?'':'s');
   const w7=last(7);
-  $('routines').innerHTML=active().map(h=>{
+  renderFood();
+  $('routine-heading').hidden=!daily().length;
+  $('routines').innerHTML=daily().map(h=>{
     const v=!!d[h.k];
-    const badge=h.weekly?`${weekCount(h.k)} / 1`:v?(h.k==='medication'&&d.medicationTime?d.medicationTime.replace(':',' h '):'Fait'):'Non coché';
-    const bst=v||(h.weekly&&weekCount(h.k)>0)?`background:${h.c};color:${h.ink}`:'';
-    const sub=h.weekly?'1 par semaine':w7.filter(x=>done(days[x],h.k)).length+' / 7 jours';
+    const badge=v?(h.k==='medication'&&d.medicationTime?d.medicationTime.replace(':',' h '):'Fait'):'Non coché';
+    const bst=v?`background:${h.c};color:${h.ink}`:'';
+    const sub=w7.filter(x=>done(days[x],h.k)).length+' / 7 jours';
     return `<button class="card rt" data-k="${h.k}" aria-pressed="${v}"><span class="row"><span class="pill" style="${bst}">${esc(badge)}</span>${ic(h.i,20,v?h.c:'#8e8e95')}</span><span class="row" style="align-items:flex-end"><span><h3>${h.t}</h3><small>${sub}</small></span><span class="ck">${ic(v?'check':'plus',18,v?'#0e0e10':'#f4f4f5',v?2.5:2)}</span></span></button>`;
   }).join('');
   for(const b of $('energy').querySelectorAll('button'))b.setAttribute('aria-pressed',String(d.energy===b.dataset.e));
@@ -519,18 +655,26 @@ $('wavg').textContent=recorded.length?L(Math.round(recorded.reduce((a,b)=>a+b,0)
 $('p-caption').textContent=recorded.length?'Moyenne des jours avec eau enregistrée':'Aucune eau enregistrée';
 $('wcols').innerHTML=w.map((k,i)=>'<button data-day="'+k+'" aria-label="'+k+' : '+(vals[i]?L(vals[i]):'non renseigné')+'"><span class="p-track"><i style="height:'+vals[i]/max*100+'%"></i></span><small>'+(w.length<=14||i%5===0?parse(k).getDate():'·')+'</small></button>').join('');
 $('wlab').textContent='Sélectionne un jour pour voir le détail.';
-$('reg').innerHTML=active().map(h=>'<div class="p-habit"><div class="row"><span class="p-label">'+ic(h.i,18,h.c)+esc(h.t)+'</span><span>'+w.filter(k=>days[k]?.[h.k]).length+' j</span></div><div class="p-cells" style="--n:'+w.length+'">'+w.map(k=>'<span title="'+k+'" style="background:'+(days[k]?.[h.k]?h.c:'#ffffff0d')+'"></span>').join('')+'</div></div>').join('')||'Aucune routine active.';
+foodChart(w);
+$('reg').innerHTML=daily().map(h=>'<div class="p-habit"><div class="row"><span class="p-label">'+ic(h.i,18,h.c)+esc(h.t)+'</span><span>'+w.filter(k=>days[k]?.[h.k]).length+' j</span></div><div class="p-cells" style="--n:'+w.length+'">'+w.map(k=>'<span title="'+k+'" style="background:'+(days[k]?.[h.k]?h.c:'#ffffff0d')+'"></span>').join('')+'</div></div>').join('')||'Aucune routine active.';
 $('mtitle').textContent=cap(first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}));
 let c=['L','M','M','J','V','S','D'].map(x=>'<div class="h">'+x+'</div>').join('');
 for(let i=0;i<(first.getDay()+6)%7;i++)c+='<div></div>';
-for(let i=1;i<=nd;i++){const k=key(new Date(now.getFullYear(),now.getMonth(),i)),d=days[k],has=d&&(d.waterMl>0||active().some(h=>d[h.k])||d.energy);c+='<button class="p-day '+(k===today?'t':'')+'" data-date="'+k+'" '+(k>today?'disabled':'')+' aria-label="'+k+(has?' : activité renseignée':'')+'">'+i+(has?'<i></i>':'')+'</button>'}
+for(let i=1;i<=nd;i++){const k=key(new Date(now.getFullYear(),now.getMonth(),i)),d=days[k],has=d&&(d.waterMl>0||count(d.eaten)||count(d.prepared)||active().some(h=>d[h.k])||d.energy);c+='<button class="p-day '+(k===today?'t':'')+'" data-date="'+k+'" '+(k>today?'disabled':'')+' aria-label="'+k+(has?' : activité renseignée':'')+'">'+i+(has?'<i></i>':'')+'</button>'}
 $('cal').innerHTML=c;$('p-detail').textContent='Un point indique une journée renseignée.';
-const E={low:['Basse','#b7b2c9'],medium:['Moyenne','#ded6fa'],good:['Bonne','#d8efac']};
-$('en').innerHTML='<div class="p-cells" style="--n:'+w.length+'">'+w.map(k=>'<span title="'+k+' : '+(E[days[k]?.energy]?.[0]||'Non renseignée')+'" style="background:'+(E[days[k]?.energy]?.[1]||'#ffffff0d')+'"></span>').join('')+'</div><div class="p-energy">'+Object.values(E).map(e=>'<span><i style="background:'+e[1]+'"></i>'+e[0]+'</span>').join('')+'</div>';
+const E={low:['Basse','#ffba89'],medium:['Moyenne','#c4b5fd'],good:['Bonne','#83e1df']};
+ring('en',Object.entries(E).map(([k,[label,color]])=>[label,w.filter(x=>days[x]?.energy===k).length,color]),'j. saisis','Aucune énergie renseignée sur cette période.');
 }
 document.querySelector('.p-period').addEventListener('click',e=>{const b=e.target.closest('[data-period]');if(!b)return;period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderProg()});
 $('wcols').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){const k=b.dataset.day,v=days[k]?.waterMl;$('wlab').textContent=k+' · '+(v>0?L(v):'Non renseigné')}});
-$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const k=b.dataset.date,d=days[k],items=active().filter(h=>d?.[h.k]).map(h=>h.t);if(d?.waterMl>0)items.push(L(d.waterMl)+' d’eau');$('p-detail').textContent=k+' · '+(items.join(' · ')||'Aucune routine ou eau enregistrée')});
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const k=b.dataset.date,d=days[k],items=daily().filter(h=>d?.[h.k]).map(h=>h.t);
+if(!settings.off.cooked){
+  if(count(d?.prepared))items.push('Préparées · '+d.prepared);
+  else if(d?.cooked)items.push('Cuisine');
+  if(count(d?.eaten))items.push('Maison · '+d.eaten);
+}
+if(!settings.off.restaurant&&treats(d))items.push('Plaisir · '+treats(d));
+if(d?.waterMl>0)items.push(L(d.waterMl)+' d’eau');$('p-detail').textContent=k+' · '+(items.join(' · ')||'Aucune routine ou eau enregistrée')});
 
 /* Réglages */
 function renderSet(){
@@ -563,14 +707,19 @@ $('gplus').addEventListener('click',()=>setSettings({goal:Math.min(4000,settings
 $('gminus').addEventListener('click',()=>setSettings({goal:Math.max(500,settings.goal-250)}));
 $('toggles').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;const off=Object.assign({},settings.off);off[b.dataset.t]=!off[b.dataset.t];setSettings({off})});
 $('csv').addEventListener('click',async()=>{
-  const r=[['date','citron','medicament','heure_medicament','eau_ml','cuisine','resto','energie']];
-  for(const k of Object.keys(days).sort()){const d=days[k];r.push([k,+!!d.lemon,+!!d.medication,d.medicationTime||'',d.waterMl||0,+!!d.cooked,+!!d.restaurant,d.energy||''])}
+  const r=[['date','citron','medicament','heure_medicament','eau_ml','cuisine','resto','energie','portions_preparees','portions_mangees','repas_plaisir']];
+  for(const k of Object.keys(days).sort()){const d=days[k];r.push([k,+!!d.lemon,+!!d.medication,d.medicationTime||'',d.waterMl||0,+!!d.cooked,+!!d.restaurant,d.energy||'',count(d.prepared),count(d.eaten),treats(d)])}
   try{await navigator.clipboard.writeText(r.map(x=>x.join(';')).join('\n'));$('csvok').textContent='Copié !'}catch(e){$('csvok').textContent='Copie refusée.'}
 });
 $('impgo').addEventListener('click',()=>{if(!ready)return;
   const lines=$('imp').value.trim().split(/\r?\n/).filter(Boolean);let n=0;
+  if(lines.some(l=>days[l.split(';')[0]])&&!confirm('Des dates existent déjà. Remplacer les journées concernées, y compris les portions et repas plaisir ?'))return;
   for(const l of lines){const c=l.split(';');if(!/^\d{4}-\d{2}-\d{2}$/.test(c[0]))continue;
     const d={type:'day',date:c[0],lemon:c[1]==='1',medication:c[2]==='1',medicationTime:/^\d{2}:\d{2}$/.test(c[3]||'')?c[3]:null,waterMl:Math.max(0,parseInt(c[4])||0),cooked:c[5]==='1',restaurant:c[6]==='1',energy:['low','medium','good'].includes(c[7])?c[7]:null};
+    if(c.length>=11){
+      if(!c.slice(8,11).every(x=>/^\d+$/.test(x)&&Number.isSafeInteger(Number(x))))continue;
+      d.prepared=Number(c[8]);d.eaten=Number(c[9]);d.pleasure=Number(c[10]);d.restaurant=d.pleasure>0;
+    }
     if(save('d'+d.date,d)){days[d.date]=d;n++}}
   $('impok').textContent=n?n+' jour(s) importé(s).':'Aucune ligne reconnue.';if(n){$('imp').value='';render()}
 });
@@ -742,14 +891,14 @@ async function keepAwake(){if(!dlg.open||document.hidden||wake||!navigator.wakeL
 function stopAwake(){if(wake){wake.release().catch(()=>{});wake=null}}
 function timerSeconds(){return session?.end?Math.max(0,Math.ceil((session.end-Date.now())/1000)):Math.max(0,session?.remaining??300)}
 function tickCook(){if(!session)return;const sec=timerSeconds();$('cook-clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');if(session.end&&sec===0){session.end=null;session.remaining=0;session.expired=true;persistCook();try{navigator.vibrate?.(200)}catch{}}$('cook-timer-status').textContent=session.expired?'Minuteur terminé.':'';$('cook-timer').textContent=session.end?'Pause':sec===0?'Redémarrer':'Démarrer';$('cook-minutes').disabled=!!session.end}
-function renderCook(){if(!session)return;const r=session.recipe,done=session.step===r.steps.length;$('cook-count').textContent=done?'Recette terminée':'Étape '+(session.step+1)+' sur '+r.steps.length;$('cook-recipe').textContent=r.title+' · '+session.portions+' pers.';$('cook-title').textContent=done?'Bon appétit !':'Étape '+(session.step+1);$('cook-instruction').textContent=done?'Il ne reste plus qu’à savourer.':r.steps[session.step];$('cook-progress').innerHTML=r.steps.map((_,i)=>'<i class="'+(i<=session.step?'on':'')+'"></i>').join('');$('cook-prev').disabled=session.step===0;$('cook-next').textContent=done?'Retour aux recettes':session.step===r.steps.length-1?'Terminer la recette':'Étape suivante';$('cook-done').hidden=!done;$('cook-done').disabled=!!session.marked;$('cook-timer-box').hidden=done&&!session.end;$('cook-ingredients').hidden=done;$('cook-list').innerHTML=r.ingredients.map(i=>'<li>'+esc(label({...i,quantity:Math.round(i.quantity*session.portions/(r.servings||1)*1000)/1000}))+'</li>').join('');$('cook-minutes').value=session.minutes||5;tickCook();dlg.scrollTop=0}
+function renderCook(){if(!session)return;const r=session.recipe,done=session.step===r.steps.length;$('cook-count').textContent=done?'Recette terminée':'Étape '+(session.step+1)+' sur '+r.steps.length;$('cook-recipe').textContent=r.title+' · '+session.portions+' pers.';$('cook-title').textContent=done?'Bon appétit !':'Étape '+(session.step+1);$('cook-instruction').textContent=done?'Il ne reste plus qu’à savourer.':r.steps[session.step];$('cook-progress').innerHTML=r.steps.map((_,i)=>'<i class="'+(i<=session.step?'on':'')+'"></i>').join('');$('cook-prev').disabled=session.step===0;$('cook-next').textContent=done?'Retour aux recettes':session.step===r.steps.length-1?'Terminer la recette':'Étape suivante';$('cook-done').hidden=!done;$('cook-done').textContent=session.marked?'Déjà enregistré':'Ajouter au stock · '+session.portions+' portion'+(session.portions>1?'s':'');$('cook-done').disabled=!!session.marked;$('cook-timer-box').hidden=done&&!session.end;$('cook-ingredients').hidden=done;$('cook-list').innerHTML=r.ingredients.map(i=>'<li>'+esc(label({...i,quantity:Math.round(i.quantity*session.portions/(r.servings||1)*1000)/1000}))+'</li>').join('');$('cook-minutes').value=session.minutes||5;tickCook();dlg.scrollTop=0}
 function openCook(){if(!session)return;pauseToast();if(!dlg.open)dlg.showModal();renderCook();keepAwake()}
 function startCook(r){if(!r.steps.length)return;if(session&&session.recipe.id===r.id){openCook();return}if(session&&!confirm('Remplacer la recette en cours ? Son minuteur sera arrêté.'))return;session={recipe:r,portions:portions(r),step:0,minutes:5,remaining:300,end:null};persistCook();$('cook-status').textContent='';openCook()}
 function closeCook(){persistCook();dlg.close()}
 dlg.addEventListener('close',stopAwake);dlg.addEventListener('cancel',e=>{e.preventDefault();closeCook()});$('cook-close').addEventListener('click',closeCook);$('cook-resume').addEventListener('click',openCook);
 $('cook-prev').addEventListener('click',()=>{if(session&&session.step>0){session.step--;persistCook();renderCook()}});
 $('cook-next').addEventListener('click',()=>{if(!session)return;if(session.step===session.recipe.steps.length){if(session.end&&!confirm('Arrêter le minuteur et quitter ?'))return;session=null;persistCook();dlg.close();return}session.step++;persistCook();renderCook()});
-$('cook-done').addEventListener('click',()=>{if(window.maVieMarkCooked?.()){session.marked=true;persistCook();$('cook-status').textContent='Routine cuisine enregistrée.';$('cook-done').disabled=true}else $('cook-status').textContent='Routine non enregistrée. Réessaie.'});
+$('cook-done').addEventListener('click',()=>{if(!session.marked&&window.maVieMarkCooked?.(session.portions)){session.marked=true;persistCook();$('cook-status').textContent='Portions ajoutées au stock.';$('cook-done').disabled=true}else $('cook-status').textContent='Stock inchangé. Réessaie.'});
 $('cook-minutes').addEventListener('change',()=>{if(!session||session.end)return;session.minutes=Math.max(1,Math.min(180,Math.round(Number($('cook-minutes').value)||5)));session.remaining=session.minutes*60;session.expired=false;$('cook-minutes').value=session.minutes;persistCook();tickCook()});
 $('cook-timer').addEventListener('click',()=>{if(!session)return;if(session.end){session.remaining=timerSeconds();session.end=null}else{session.end=Date.now()+(timerSeconds()||session.minutes*60)*1000;session.expired=false}persistCook();tickCook()});
 $('cook-reset').addEventListener('click',()=>{if(!session)return;session.end=null;session.remaining=(session.minutes||5)*60;session.expired=false;persistCook();tickCook()});
