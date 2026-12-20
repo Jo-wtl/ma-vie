@@ -1,11 +1,11 @@
 // Ma Vie : garde l'app disponible hors ligne. Changer VERSION à chaque mise à jour.
-const VERSION = 'ma-vie-v30-cloud-beta-4-toasts';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'recettes.json', 'cloud.js'];
+const VERSION = 'ma-vie-v30-cloud-beta-5-profiles';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'recettes.json', 'cloud.js?v=5'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ma-vie-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Réseau d'abord (pour recevoir les mises à jour), cache si hors ligne.
 self.addEventListener('fetch', e => {

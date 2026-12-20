@@ -60,7 +60,7 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
     </div>
   </header>
   <div class="hero">
-    <h1>Hello José.</h1>
+    <h1 id="greeting">Hello.</h1>
   </div>
   <div class="sec"><b>Hydratation</b><span id="wgoal"></span></div>
   <div class="card water">
@@ -119,7 +119,38 @@ textarea{width:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,san
   <div class="sec"><b>Rappel du matin</b></div>
   <div class="card"><div class="mute" style="font-size:14px">L'app Rappels de l'iPhone s'en charge, à régler une fois :</div>
     <ol><li>Ouvre <b>Rappels</b>, crée « Citron + médicament ».</li><li>Touche ⓘ, active <b>Date</b> et <b>Heure</b> : 8 h 10.</li><li><b>Répéter</b> : tous les jours.</li></ol></div>
-  <div class="sec"><b>Synchronisation privée</b><span>V3.0 bêta</span></div><div class="card cloud-panel"><p class="mute">Facultatif. Tes données restent sur cet appareil tant que tu ne déclenches pas une sauvegarde.</p><form id="cloud-login"><label for="cloud-email">E-mail</label><input id="cloud-email" type="email" autocomplete="username" required><label for="cloud-password">Mot de passe</label><input id="cloud-password" type="password" autocomplete="current-password" required><button class="btn" type="submit">Se connecter</button></form><div id="cloud-controls" hidden><p id="cloud-user"></p><button class="btn" id="cloud-upload">Sauvegarder vers le cloud</button><button class="btn ghost" id="cloud-download">Récupérer les données du cloud</button><button class="btn ghost" id="cloud-logout">Déconnexion</button></div><button class="btn ghost" id="cloud-export">Exporter une sauvegarde complète</button><p class="mute" id="cloud-status" role="status">Mode local.</p></div><div class="sec"><b>Mes données</b><span id="where"></span></div>
+  <div class="sec"><b>Synchronisation privée</b><span>V3.0 bêta</span></div>
+  <div class="card cloud-panel">
+    <form id="cloud-login" method="post">
+      <p class="mute">Chaque compte a son propre espace. Les données du mode local restent sur cet appareil.</p>
+      <label for="cloud-email">E-mail</label>
+      <input id="cloud-email" type="email" autocomplete="username" required>
+      <label for="cloud-password">Mot de passe</label>
+      <input id="cloud-password" type="password" autocomplete="current-password" required>
+      <label class="cloud-option"><input id="cloud-remember" type="checkbox">Rester connecté sur cet appareil personnel</label>
+      <button class="btn" type="submit">Se connecter</button>
+    </form>
+    <div id="cloud-controls" hidden>
+      <p id="cloud-user"></p>
+      <form id="profile-form">
+        <label for="profile-name">Prénom</label>
+        <div class="profile-row"><input id="profile-name" type="text" autocomplete="given-name" maxlength="40" placeholder="Ton prénom"><button class="btn ghost">Enregistrer</button></div>
+      </form>
+      <label class="cloud-option"><input type="checkbox" id="cloud-auto">Synchronisation automatique</label>
+      <p class="mute">Envoie et récupère les changements de ce compte à l’ouverture et au retour en ligne.</p>
+      <button class="btn" id="cloud-upload">Sauvegarder vers le cloud</button>
+      <button class="btn ghost" id="cloud-download">Récupérer les données du cloud</button>
+      <button class="btn ghost" id="cloud-logout">Déconnexion</button>
+    </div>
+    <button class="btn ghost" id="cloud-export">Exporter une sauvegarde complète</button>
+    <p class="mute" id="cloud-status" role="status">Mode local.</p>
+    <div id="cloud-conflict" hidden>
+      <p id="conflict-label"></p>
+      <button class="btn ghost" id="use-local">Garder ma version locale</button>
+      <button class="btn ghost" id="use-cloud">Garder la version cloud</button>
+    </div>
+  </div>
+  <div class="sec"><b>Mes données</b><span id="where"></span></div>
   <div class="card">
     <button class="btn" id="csv">Copier l'historique</button> <span class="mute" id="csvok" style="font-size:13px"></span>
     <div class="mute" style="font-size:14px;margin-top:14px">Importer : colle un historique copié depuis Ma Vie.</div>
@@ -398,7 +429,17 @@ nav a:active{scale:.95}
 #cook-dialog #cook-title{outline:none}
 @media(prefers-reduced-motion:reduce){#cook-dialog .cook-topbar-btn:active{transform:none}}
 .cloud-panel{display:grid;gap:12px}.cloud-panel form,.cloud-panel #cloud-controls{display:grid;gap:10px}.cloud-panel [hidden]{display:none!important}.cloud-panel input{width:100%;min-height:44px;background:#202020;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:16px}.cloud-panel .btn{width:100%}.cloud-panel p{margin:0;overflow-wrap:anywhere}
+.cloud-panel .cloud-option,.profile-row{display:flex;gap:12px;align-items:center;min-height:44px}
+.cloud-panel .cloud-option input{width:21px;min-height:21px;height:21px;flex:none;accent-color:#88e3da}
+.cloud-panel .profile-row input{min-width:0;flex:1}
+.cloud-panel .profile-row button{width:auto}
+#cloud-user,#greeting{overflow-wrap:anywhere}
+#cloud-conflict{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+#cloud-conflict p{color:#ffb5a1}
+#cloud-status[data-state=ok]{color:#88e3da}
+#cloud-status[data-state=error]{color:#ffb5a1}
 </style>
+<script src="cloud.js?v=5"></script>
 <script>
 {
 /* Icônes Lucide (licence ISC) */
@@ -423,18 +464,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cap=s=>s.replace(/^./,c=>c.toUpperCase());
 
 let days={},settings={type:'settings',goal:1500,off:{}},today=key(new Date()),ready=false;
-let store=null,uid=null;const queues={};
+const account=window.maVieAccount;
 const day=k=>days[k]||{type:'day',date:k,lemon:false,medication:false,waterMl:0,cooked:false,restaurant:false};
 const active=()=>H.filter(h=>!settings.off[h.k]);
 const daily=()=>active().filter(h=>!h.weekly);
 
 function save(k,obj){
-  if(store){const q=queues[k]||Promise.resolve();queues[k]=q.then(()=>store.doc('data/users/'+uid+'/'+k).set(obj)).catch(()=>{$('where').textContent='échec de sauvegarde'})}
-  else{try{localStorage.setItem('mavie:'+k,JSON.stringify(obj))}catch(e){$('where').textContent='échec de sauvegarde'}}
+  try{account.write('mavie:'+k,obj);return true}
+  catch{$('where').textContent='échec de sauvegarde';window.maVieToast?.('Écriture locale impossible.','error');return false}
 }
-function setDay(p){if(!ready)return;const d=Object.assign({},day(today),p);days[today]=d;save('d'+today,d);render()}
-window.maVieMarkCooked=()=>{if(!ready)return false;today=key(new Date());setDay({cooked:true});return true};
-function setSettings(p){if(!ready)return;settings=Object.assign({},settings,p);save('settings',settings);render()}
+function setDay(p){if(!ready)return false;const d=Object.assign({},day(today),p);if(!save('d'+today,d))return false;days[today]=d;render();return true}
+window.maVieMarkCooked=()=>{if(!ready)return false;today=key(new Date());return setDay({cooked:true})};
+function setSettings(p){if(!ready)return;const next={...settings,...p};if(save('settings',next)){settings=next;render()}}
 const last=n=>{const a=[];for(let i=n-1;i>=0;i--)a.push(key(addDays(new Date(),-i)));return a};
 const done=(d,k)=>!!d&&(k==='water'?d.waterMl>=settings.goal:!!d[k]);
 function weekCount(k){const now=new Date();const mon=addDays(now,-((now.getDay()+6)%7));let n=0;for(let i=0;i<7;i++)if(done(days[key(addDays(mon,i))],k))n++;return n}
@@ -485,6 +526,9 @@ $('cal').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if
 
 /* Réglages */
 function renderSet(){
+  const name=settings.firstName||'';
+  $('greeting').textContent=name?'Hello '+name+'.':'Hello.';
+  if(document.activeElement!==$('profile-name')&&!$('profile-name').dataset.editing)$('profile-name').value=settings.firstName||'';
   $('gval').textContent=L(settings.goal);
   $('toggles').innerHTML=H.map(h=>`<div class="set"><span style="display:flex;align-items:center;gap:10px">${ic(h.i,20,h.c)}${h.t}</span><button class="sw" role="switch" data-t="${h.k}" aria-checked="${!settings.off[h.k]}" aria-label="Afficher ${h.t}"></button></div>`).join('');
 }
@@ -519,29 +563,33 @@ $('impgo').addEventListener('click',()=>{if(!ready)return;
   const lines=$('imp').value.trim().split(/\r?\n/).filter(Boolean);let n=0;
   for(const l of lines){const c=l.split(';');if(!/^\d{4}-\d{2}-\d{2}$/.test(c[0]))continue;
     const d={type:'day',date:c[0],lemon:c[1]==='1',medication:c[2]==='1',medicationTime:/^\d{2}:\d{2}$/.test(c[3]||'')?c[3]:null,waterMl:Math.max(0,parseInt(c[4])||0),cooked:c[5]==='1',restaurant:c[6]==='1',energy:['low','medium','good'].includes(c[7])?c[7]:null};
-    days[d.date]=d;save('d'+d.date,d);n++}
+    if(save('d'+d.date,d)){days[d.date]=d;n++}}
   $('impok').textContent=n?n+' jour(s) importé(s).':'Aucune ligne reconnue.';if(n){$('imp').value='';render()}
 });
 setInterval(()=>{const t=key(new Date());if(t!==today){today=t;render()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){today=key(new Date());render()}});
 
-/* Données : compte Claude si la page tourne sur Claude, sinon sur cet appareil */
-function loadLocal(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith('mavie:'))continue;const v=JSON.parse(localStorage.getItem(k));
-  if(v.type==='settings')settings=Object.assign(settings,v);else if(v.type==='day')days[v.date]=v}}catch(e){}}
-function local(){store=null;loadLocal();ready=true;render();$('where').textContent='sur cet appareil'}
-route();render();
-if(window.claude&&claude.use){
-  let fin=false;const tm=setTimeout(()=>{if(!fin){fin=true;local()}},10000);
-  (async()=>{try{const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)throw 0;uid=await user.id();
-    db.collection('data/users/'+uid).onSnapshot(snap=>{fin=true;clearTimeout(tm);store=db;const nd={};
-      for(const s of snap.docs){const v=s.data();if(!v)continue;if(v.type==='settings')settings=Object.assign({type:'settings',goal:1500,off:{}},v);else if(v.type==='day'&&v.date)nd[v.date]=v}
-      days=nd;ready=true;render();$('where').textContent='dans ton compte Claude'},()=>{if(!fin){fin=true;clearTimeout(tm);local()}});
-  }catch(e){if(!fin){fin=true;clearTimeout(tm);local()}}})();
-}else{
-  local();
-  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function loadProfile(){
+  days={};settings={type:'settings',goal:1500,off:{}};
+  for(const [k,v] of Object.entries(account.snapshot())){
+    if(k==='mavie:settings')settings={...settings,...v};
+    else if(k.startsWith('mavie:d'))days[k.slice(7)]=v;
+  }
+  ready=true;
+  $('where').textContent=account.connected?'profil connecté':'sur cet appareil';
+  render();
 }
+$('profile-name').addEventListener('input',()=>{$('profile-name').dataset.editing='1'});
+$('profile-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!account.connected)return;
+  const next={...settings,firstName:$('profile-name').value.trim().slice(0,40)};
+  if(save('settings',next)){delete $('profile-name').dataset.editing;settings=next;render();window.maVieToast?.('Prénom enregistré sur cet appareil','success')}
+});
+addEventListener('mavie-refresh',loadProfile);
+route();loadProfile();
+try{navigator.storage?.persist?.().catch(()=>{})}catch{}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
 <script>
@@ -550,12 +598,12 @@ if(window.claude&&claude.use){
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let state={favorites:{},selected:{},checked:{}}, catalog=[],filter='Toutes',picked=null; const opened=new Set();
-try{const v=JSON.parse(localStorage.getItem('mavie-meals-v1')||'null');if(v&&v.favorites&&v.selected&&v.checked)state=v}catch{}
+try{const v=window.maVieAccount.read('mavie-meals-v1');if(v&&v.favorites&&v.selected&&v.checked)state=v}catch{}
 state.portions=state.portions||{};state.prepChecked=state.prepChecked||{};
 const portions=r=>Math.min(8,Math.max(1,Number(state.portions[r.id])||r.servings||1));
 const amount=(r,i)=>Math.round(i.quantity*portions(r)/(r.servings||1)*1000)/1000;
 function save(){
-  try{localStorage.setItem('mavie-meals-v1',JSON.stringify(state));return true}
+  try{window.maVieAccount.write('mavie-meals-v1',state);return true}
   catch{
     $('meal-status').textContent='Sauvegarde locale indisponible.';
     return false;
@@ -668,7 +716,6 @@ async function refresh(){
         if(state.selected[r.id])state.selected[r.id]=r;
         if(state.favorites[r.id])state.favorites[r.id]=r;
       }
-      save();
       render();
     }
     noticeRecipes(catalog);
@@ -680,8 +727,8 @@ async function refresh(){
 
 
 const cookKey='mavie-cooking-v1',dlg=$('cook-dialog');let session=null,wake=null;
-try{const v=JSON.parse(localStorage.getItem(cookKey)||'null');if(v&&Array.isArray(v.recipe?.steps)&&v.recipe.steps.length&&Array.isArray(v.recipe.ingredients)&&Number.isInteger(v.step)&&v.step>=0&&v.step<=v.recipe.steps.length)session=v}catch{}
-function persistCook(){try{if(session)localStorage.setItem(cookKey,JSON.stringify(session));else localStorage.removeItem(cookKey)}catch{$('cook-status').textContent='Reprise locale indisponible.'}updateResume()}
+try{const v=window.maVieAccount.read(cookKey);if(v&&Array.isArray(v.recipe?.steps)&&v.recipe.steps.length&&Array.isArray(v.recipe.ingredients)&&Number.isInteger(v.step)&&v.step>=0&&v.step<=v.recipe.steps.length)session=v}catch{}
+function persistCook(){try{window.maVieAccount.write(cookKey,session)}catch{$('cook-status').textContent='Reprise locale indisponible.'}updateResume()}
 function updateResume(){$('cook-resume').hidden=!session;$('cook-resume').textContent=session?'Reprendre · '+session.recipe.title:'Reprendre la recette en cours'}
 async function keepAwake(){if(!dlg.open||document.hidden||wake||!navigator.wakeLock)return;try{const w=await navigator.wakeLock.request('screen');if(!dlg.open){await w.release();return}wake=w;w.addEventListener('release',()=>{if(wake===w)wake=null})}catch{}}
 function stopAwake(){if(wake){wake.release().catch(()=>{});wake=null}}
@@ -700,6 +747,17 @@ $('cook-timer').addEventListener('click',()=>{if(!session)return;if(session.end)
 $('cook-reset').addEventListener('click',()=>{if(!session)return;session.end=null;session.remaining=(session.minutes||5)*60;session.expired=false;persistCook();tickCook()});
 $('meal-list').addEventListener('click',e=>{const b=e.target.closest('[data-cook]');if(!b)return;const r=all().find(r=>r.id===b.dataset.cook);if(r)startCook(r)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickCook();keepAwake()}});setInterval(tickCook,250);updateResume();
+addEventListener('mavie-refresh',e=>{
+  if(e.detail.includes('mavie-meals-v1')){
+    const next=window.maVieAccount.read('mavie-meals-v1');
+    if(next?.selected&&next.checked&&next.favorites){state=next;state.portions??={};state.prepChecked??={};render()}
+  }
+  if(e.detail.includes(cookKey)&&!dlg.open){
+    const next=window.maVieAccount.read(cookKey);
+    session=next?.recipe?.steps&&Number.isInteger(next.step)?next:null;
+    updateResume();
+  }
+});
 
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){pauseToast();return}
@@ -722,6 +780,6 @@ document.getElementById('meal-go-shopping').addEventListener('click',()=>{const 
 </script>
 
 
-<script src="cloud.js" defer></script>
+
 </body>
 </html>

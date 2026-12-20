@@ -1,75 +1,164 @@
-// Exécuter avec node --test tests/cloud.test.cjs. Aucune connexion réseau.
-const {test} = require('node:test');
-const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const fs = require('node:fs');
-const code = fs.readFileSync(require.resolve('../cloud.js'), 'utf8');
-
-test('Sauvegarde manuelle et récupération sur un serveur simulé', async () => {
-  const elements = {}, data = new Map(), tables = new Map();
-  let requests = 0, reloads = 0, offline = false, exported;
-  function element(id) {
-    return elements[id] ||= {elements: [], value: '', addEventListener(type, fn) { this[type] = fn; }};
-  }
-  async function fakeFetch(url, options) {
-    requests++;
-    if (offline) throw new TypeError('hors ligne');
-    const path = new URL(url).pathname;
-    const table = path.split('/').pop();
-    let result;
-    if (path === '/auth/v1/token') {
-      result = {access_token:'test', refresh_token:'test', user:{id:'demo'}, expires_in:3600};
-    } else {
-      assert.equal(options.headers.Authorization, 'Bearer test');
-      if (!tables.has(table)) tables.set(table, []);
-      if (options.method === 'POST') tables.get(table).push(...JSON.parse(options.body));
-      result = tables.get(table);
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const code=fs.readFileSync(require.resolve('../cloud.js'),'utf8');
+const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+const day='mavie:d2026-01-01';
+const key='ma-vie.auth.v1';
+class Store extends Map{
+  get length(){return this.size}
+  key(i){return [...this.keys()][i]}
+  getItem(k){return this.get(k)??null}
+  setItem(k,v){this.set(k,v)}
+  removeItem(k){this.delete(k)}
+}
+function server(){
+  const rows=new Map(),calls=[];
+  async function fetch(url,options){
+    calls.push(options.method);
+    const {pathname,searchParams:q}=new URL(url);
+    const body=options.body&&JSON.parse(options.body);
+    const ok=value=>({ok:true,text:async()=>JSON.stringify(value)});
+    if(pathname.endsWith('/token')){
+      const id=body.email||body.refresh_token;
+      return ok({user:{id},access_token:id,refresh_token:id,expires_in:3600});
     }
-    return {ok:true, status:200, text:async()=>JSON.stringify(result)};
+    if(pathname.endsWith('/logout'))return ok({});
+    const id=options.headers.Authorization.slice(7);
+    const table=pathname.split('/').pop();
+    const prefix=id+'/'+table+'/';
+    if(options.method==='POST'){
+      assert.equal(body.user_id,id);
+      const k=prefix+(body.log_date||'');
+      assert.ok(!rows.has(k));
+      rows.set(k,{...body,updated_at:'2026-01-01T00:00:00Z'});
+      return ok([rows.get(k)]);
+    }
+    assert.equal(q.get('user_id'),'eq.'+id);
+    if(options.method==='PATCH'){
+      const k=prefix+(q.get('log_date')?.slice(3)||'');
+      const row=rows.get(k);
+      if(q.get('updated_at')!=='eq.'+row.updated_at)return ok([]);
+      Object.assign(row,body);
+      return ok([row]);
+    }
+    return ok([...rows].filter(([k])=>k.startsWith(prefix)).map(([,row])=>row));
   }
-  const notices=[];
-  vm.runInNewContext(code, {
-    document:{getElementById:element, createElement:()=>({click(){}})},
-    localStorage:{get length(){return data.size}, key:i=>[...data.keys()][i],
-      getItem:k=>data.get(k), setItem:(k,v)=>data.set(k,v)},
-    location:{reload(){reloads++}}, fetch:fakeFetch, confirm:()=>true, Blob, TypeError, setTimeout:()=>{},
-    window:{maVieToast:(...args)=>notices.push(args),URL:{createObjectURL(blob){exported=blob;return 'blob:test'}}}
-  });
-  const click = name=>element('cloud-'+name).click();
-  const status = ()=>element('cloud-status').textContent;
-  const keys=['mavie:d2026-01-01','mavie:settings','mavie-meals-v1','mavie-cooking-v1'];
-  for (const k of keys) data.set(k, '{"test":1}');
-  data.set('unrelated','{}');
-  await click('export');
-  assert.deepEqual(Object.keys(JSON.parse(await exported.text()).data), keys);
-  assert.equal(requests,0);
-  assert.deepEqual(notices.pop(),[status(),'success']);
-  element('cloud-login').submit({preventDefault(){}});
-  await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(requests,1);
-  assert.equal(notices.length,0);
-  await click('upload');
-  assert.deepEqual(notices.pop(),[status(),'success']);
-  assert.match(status(),/Sauvegarde vérifiée : 4/);
-  assert.deepEqual([...tables.keys()],['daily_logs','user_settings','meal_state','cooking_sessions']);
-  assert.equal(tables.get('daily_logs')[0].log_date,'2026-01-01');
-  await click('upload');
-  assert.match(status(),/déjà sauvegardées/);
-  data.clear();
-  await click('download');
-  assert.equal(reloads,1);
-  for(const k of keys) assert.equal(data.get(k),'{"test":1}');
-  data.set(keys[0],'{"test":2}');
-  for(const action of ['upload','download']) {
-    await click(action);
-    assert.match(status(),/conflit/);
-    assert.deepEqual(notices.pop(),[status(),'error']);
-    assert.equal(data.get(keys[0]),'{"test":2}');
-    assert.equal(tables.get('daily_logs')[0].data.test,1);
+  return {rows,fetch,calls};
+}
+function device(db){
+  const localStorage=new Store(),sessionStorage=new Store();
+  function open(){
+    const nodes={},timers=new Map(),events={};
+    const $=id=>{
+      assert.ok(html.includes('id="'+id+'"'),id);
+      return nodes[id]??={value:'',elements:[],dataset:{},addEventListener(k,fn){this[k]=fn}};
+    };
+    const navigator={onLine:true};
+    const window={addEventListener:(k,fn)=>events[k]=fn,dispatchEvent(){},
+      URL:{createObjectURL(blob){window.exported=blob;return 'blob:test'}}};
+    vm.runInNewContext(code,{document:{body:{},getElementById:$,addEventListener(){},createElement:()=>({click(){}})},
+      navigator,window,localStorage,sessionStorage,fetch:db.fetch,crypto,Blob,AbortController,
+      location:{reload(){}},CustomEvent:class{},confirm:()=>true,TypeError,
+      setTimeout(fn,ms){timers.set(fn,ms);return fn},clearTimeout(fn){timers.delete(fn)}});
+    return {$,navigator,events,window,account:window.maVieAccount,
+      async tick(){
+        for(const [fn,ms] of [...timers])if(ms<15000){timers.delete(fn);await fn()}
+      },
+      async login(id,remember=false){
+        $('cloud-remember').checked=remember;
+        $('cloud-email').value=id;
+        await $('cloud-login').submit({preventDefault(){}});
+        return open();
+      },
+      auto(){ $('cloud-auto').checked=true;$('cloud-auto').change() }
+    };
   }
-  offline = true;
-  await click('upload');
-  assert.match(status(),/indisponible/);
-  assert.equal(data.size,4);
-  assert.deepEqual(notices.pop(),[status(),'error']);
+  return {open,localStorage,sessionStorage};
+}
+test('Isolation locale, session persistante facultative et export privé',async()=>{
+  const db=server(),d=device(db),guest=d.open();
+  guest.account.write(day,{waterMl:250});
+  const a=await guest.login('alice',true);
+  assert.equal(a.account.read(day),null);
+  a.account.write('mavie:settings',{firstName:'Alice'});
+  assert.equal(d.open().account.read('mavie:settings').firstName,'Alice');
+  await a.$('cloud-export').click();
+  const data=JSON.parse(await a.window.exported.text()).data;
+  assert.deepEqual(data,{'mavie:settings':{firstName:'Alice'}});
+  assert.equal(db.calls.length,1);
+  a.$('cloud-logout').click();
+  assert.throws(()=>a.account.write(day,{}));
+  assert.equal(d.open().account.read(day).waterMl,250);
+  const b=await d.open().login('bob');
+  assert.equal(d.localStorage.getItem(key),null);
+  assert.equal(b.account.read('mavie:settings'),null);
+  assert.equal(b.account.read(day),null);
+  d.sessionStorage.clear();
+  assert.equal(d.open().account.connected,false);
+});
+test('Sauvegarde manuelle, quatre tables et restauration sur un autre appareil',async()=>{
+  const db=server(),a=await device(db).open().login('alice');
+  const data={[day]:{waterMl:250},'mavie:settings':{firstName:'Alice'},'mavie-meals-v1':{favorites:{}},'mavie-cooking-v1':{step:2}};
+  for(const [k,v] of Object.entries(data))a.account.write(k,v);
+  await a.$('cloud-upload').click();
+  assert.equal(db.rows.size,4);
+  assert.match(a.$('cloud-status').textContent,/vérifiée/);
+  const b=await device(db).open().login('alice');
+  await b.$('cloud-download').click();
+  assert.deepEqual(JSON.parse(JSON.stringify(b.account.snapshot())),data);
+});
+test('Synchronisation, file hors ligne durable et conflit entre deux appareils',async()=>{
+  const db=server(),d=device(db);
+  let a=await d.open().login('alice',true);
+  a.auto();a.account.write(day,{waterMl:250});await a.tick();
+  const b=await device(db).open().login('alice');
+  b.auto();await b.tick();
+  assert.equal(b.account.read(day).waterMl,250);
+  a.navigator.onLine=false;
+  a.account.write(day,{waterMl:500});
+  await a.tick();
+  assert.equal([...db.rows.values()][0].data.waterMl,250);
+  a=d.open();a.events.online();await a.tick();
+  assert.equal([...db.rows.values()][0].data.waterMl,500);
+  b.account.write(day,{waterMl:750});await b.tick();
+  assert.equal(b.$('cloud-conflict').hidden,false);
+  assert.equal([...db.rows.values()][0].data.waterMl,500);
+  assert.equal(b.account.read(day).waterMl,750);
+  b.$('use-cloud').click();
+  assert.equal(b.account.read(day).waterMl,500);
+});
+test('Renouvellement de session et protection contre les réponses intercomptes',async()=>{
+  const db=server(),d=device(db);
+  const a=await d.open().login('alice',true);
+  const current=JSON.parse(d.localStorage.getItem(key));
+  d.localStorage.setItem(key,JSON.stringify({...current,expires:0}));
+  db.rows.set('alice/daily_logs/2026-01-01',{user_id:'bob',log_date:'2026-01-01',data:{waterMl:250},updated_at:'2026-01-01T00:00:00Z'});
+  await a.$('cloud-download').click();
+  assert.ok(JSON.parse(d.localStorage.getItem(key)).expires>Date.now());
+  assert.equal(a.account.read(day),null);
+  assert.match(a.$('cloud-status').textContent,/Format cloud/);
+});
+test('Une écriture concurrente entre lecture et PATCH ne peut pas être écrasée',async()=>{
+  const db=server(),d=device(db);
+  const a=await d.open().login('alice',true);
+  a.account.write(day,{waterMl:250});
+  await a.$('cloud-upload').click();
+  const original=db.fetch;
+  db.fetch=(url,options)=>{
+    if(options.method==='PATCH'){
+      const row=[...db.rows.values()][0];
+      row.updated_at='2026-01-01T00:05:00Z';
+      row.data={waterMl:750};
+    }
+    return original(url,options);
+  };
+  const b=d.open();
+  b.account.write(day,{waterMl:500});
+  await b.$('cloud-upload').click();
+  assert.equal([...db.rows.values()][0].data.waterMl,750);
+  assert.equal(b.account.read(day).waterMl,500);
+  assert.match(b.$('cloud-status').textContent,/non confirmée/);
+  await b.$('cloud-download').click();
+  assert.equal(b.$('cloud-conflict').hidden,false);
 });
