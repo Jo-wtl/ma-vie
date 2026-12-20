@@ -27,12 +27,13 @@ test('Sauvegarde manuelle et récupération sur un serveur simulé', async () =>
     }
     return {ok:true, status:200, text:async()=>JSON.stringify(result)};
   }
+  const notices=[];
   vm.runInNewContext(code, {
     document:{getElementById:element, createElement:()=>({click(){}})},
     localStorage:{get length(){return data.size}, key:i=>[...data.keys()][i],
       getItem:k=>data.get(k), setItem:(k,v)=>data.set(k,v)},
     location:{reload(){reloads++}}, fetch:fakeFetch, confirm:()=>true, Blob, TypeError, setTimeout:()=>{},
-    window:{URL:{createObjectURL(blob){exported=blob;return 'blob:test'}}}
+    window:{maVieToast:(...args)=>notices.push(args),URL:{createObjectURL(blob){exported=blob;return 'blob:test'}}}
   });
   const click = name=>element('cloud-'+name).click();
   const status = ()=>element('cloud-status').textContent;
@@ -42,10 +43,13 @@ test('Sauvegarde manuelle et récupération sur un serveur simulé', async () =>
   await click('export');
   assert.deepEqual(Object.keys(JSON.parse(await exported.text()).data), keys);
   assert.equal(requests,0);
+  assert.deepEqual(notices.pop(),[status(),'success']);
   element('cloud-login').submit({preventDefault(){}});
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(requests,1);
+  assert.equal(notices.length,0);
   await click('upload');
+  assert.deepEqual(notices.pop(),[status(),'success']);
   assert.match(status(),/Sauvegarde vérifiée : 4/);
   assert.deepEqual([...tables.keys()],['daily_logs','user_settings','meal_state','cooking_sessions']);
   assert.equal(tables.get('daily_logs')[0].log_date,'2026-01-01');
@@ -59,6 +63,7 @@ test('Sauvegarde manuelle et récupération sur un serveur simulé', async () =>
   for(const action of ['upload','download']) {
     await click(action);
     assert.match(status(),/conflit/);
+    assert.deepEqual(notices.pop(),[status(),'error']);
     assert.equal(data.get(keys[0]),'{"test":2}');
     assert.equal(tables.get('daily_logs')[0].data.test,1);
   }
@@ -66,4 +71,5 @@ test('Sauvegarde manuelle et récupération sur un serveur simulé', async () =>
   await click('upload');
   assert.match(status(),/indisponible/);
   assert.equal(data.size,4);
+  assert.deepEqual(notices.pop(),[status(),'error']);
 });

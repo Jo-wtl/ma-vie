@@ -150,14 +150,17 @@ nav a[aria-current=page]{color:var(--ink);font-weight:700}
 .fab{width:72px;height:72px;justify-self:center;margin-top:-40px;border-radius:50%;border:6px solid var(--bg);background:var(--lime);display:grid;place-items:center;transition:transform .15s}
 .fab:active{transform:scale(.92)}
 #recipe-toast{position:fixed;z-index:20;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border:1px solid #ffffff38;border-radius:22px;background:#232526f5;color:#fff;box-shadow:0 8px 26px #0005;font-size:15px;line-height:1.3;font-weight:600}
-#recipe-toast[hidden]{display:none}
+#recipe-toast[hidden],#recipe-toast button[hidden]{display:none}
+#recipe-toast[data-kind="error"]{border-color:#ffab98}
+#recipe-toast[data-kind="success"]::before{content:"✓";color:#88e3da;font-size:20px}
+#recipe-toast[data-kind="error"]::before{content:"!";color:#ffab98;font-size:20px;font-weight:800}
 #recipe-toast span{flex:1}
 #recipe-toast button{min-width:44px;min-height:44px;border:0;border-radius:16px;background:none;color:inherit;padding:0;font:inherit;cursor:pointer}
 #recipe-toast #recipe-view{background:#88e3da;color:#152523;padding:0 14px}
 #recipe-toast #recipe-dismiss{font-size:23px}
 @media(prefers-reduced-motion:no-preference){#recipe-toast{animation:recipe-in .22s ease-out}@keyframes recipe-in{from{opacity:0;transform:translate(-50%,-10px)}}}
 </style>
-<aside hidden id="recipe-toast" aria-label="Nouveautés">
+<aside hidden id="recipe-toast" aria-label="Notifications">
   <span id="recipe-message" role="status" aria-atomic="true"></span>
   <button type="button" id="recipe-view">Voir</button>
   <button type="button" id="recipe-dismiss" aria-label="Fermer la notification">×</button>
@@ -551,7 +554,13 @@ try{const v=JSON.parse(localStorage.getItem('mavie-meals-v1')||'null');if(v&&v.f
 state.portions=state.portions||{};state.prepChecked=state.prepChecked||{};
 const portions=r=>Math.min(8,Math.max(1,Number(state.portions[r.id])||r.servings||1));
 const amount=(r,i)=>Math.round(i.quantity*portions(r)/(r.servings||1)*1000)/1000;
-function save(){try{localStorage.setItem('mavie-meals-v1',JSON.stringify(state))}catch{$('meal-status').textContent='Sauvegarde locale indisponible.'}}
+function save(){
+  try{localStorage.setItem('mavie-meals-v1',JSON.stringify(state));return true}
+  catch{
+    $('meal-status').textContent='Sauvegarde locale indisponible.';
+    return false;
+  }
+}
 const all=()=>[...new Map([...Object.values(state.favorites),...Object.values(state.selected),...catalog].map(r=>[r.id,r])).values()];
 function mealPhoto(r){const url=typeof r.image==='string'&&/^https:\/\//.test(r.image)?r.image:'';return '<div class="meal-photo">'+(url?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(url)+'" alt="'+esc('Photo illustrative : '+r.title)+'">':'')+'<span class="photo-fallback">'+window.maVieIcon('utensils',22)+' Illustration à venir</span></div>'}
 $('meal-list').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.hidden=true},true);
@@ -569,20 +578,58 @@ $('meal-shopping').innerHTML=rows.map(([k,i])=>'<label class="shopping-row"><inp
 }
 $('meal-filter').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;picked=null;render()});
 $('meal-list').addEventListener('change',e=>{const b=e.target;if(!b.matches('[data-prep]'))return;const id=b.dataset.prep;state.prepChecked[id]=state.prepChecked[id]||{};state.prepChecked[id][b.dataset.index]=b.checked;save()});
-$('meal-list').addEventListener('click',e=>{const p=e.target.closest('[data-portion]');if(p){const r=all().find(r=>r.id===p.dataset.id);if(!r)return;state.portions[r.id]=Math.max(1,Math.min(8,portions(r)+Number(p.dataset.portion)));delete state.prepChecked[r.id];save();render();return}const b=e.target.closest('[data-meal]');if(!b)return;const r=all().find(r=>r.id===b.dataset.meal);if(!r)return;const target=b.dataset.action==='select'?state.selected:state.favorites;if(target[r.id])delete target[r.id];else target[r.id]=r;save();render()});
+$('meal-list').addEventListener('click',e=>{const p=e.target.closest('[data-portion]');if(p){const r=all().find(r=>r.id===p.dataset.id);if(!r)return;state.portions[r.id]=Math.max(1,Math.min(8,portions(r)+Number(p.dataset.portion)));delete state.prepChecked[r.id];save();render();return}const b=e.target.closest('[data-meal]');if(!b)return;const r=all().find(r=>r.id===b.dataset.meal);if(!r)return;const target=b.dataset.action==='select'?state.selected:state.favorites;const previous=target[r.id];
+if(previous)delete target[r.id];else target[r.id]=r;
+if(!save()){
+  if(previous)target[r.id]=previous;else delete target[r.id];
+  notify('Modification non enregistrée sur cet appareil.','error');
+}else if(target===state.favorites){
+  notify(previous?'Recette retirée des favoris':'Recette ajoutée aux favoris');
+}
+render()});
 $('meal-shopping').addEventListener('change',e=>{const k=e.target.dataset.shop;if(!k)return;const i=shopping().find(x=>x[0]===k)?.[1];if(e.target.checked&&i)state.checked[k]=i.quantity;else delete state.checked[k];save()});
 $('meal-random').addEventListener('click',()=>{const pool=catalog.filter(r=>r.id!==picked);if(!pool.length)return;picked=pool[Math.floor(Math.random()*pool.length)].id;filter='Toutes';render();$('recipe-'+picked)?.scrollIntoView({block:'start'})});
 $('meal-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shopping().filter(([k,i])=>state.checked[k]!==i.quantity).map(([,i])=>label(i)).join('\n'));$('meal-copy-status').textContent='Liste copiée.'}catch{$('meal-copy-status').textContent='Copie indisponible.'}});
 // Catalogue public : suivi local sans données de compte ni transfert cloud.
 const toast=$('recipe-toast'), seenKey='ma-vie-recipe-ids-v1';
 let lastSeen=null, toastTimer, refreshing=false;
-function dismissRecipes(){clearTimeout(toastTimer);toast.hidden=true}
-function expireRecipes(){clearTimeout(toastTimer);toastTimer=setTimeout(dismissRecipes,8000)}
-toast.addEventListener('focusin',()=>clearTimeout(toastTimer));
-toast.addEventListener('focusout',expireRecipes);
-$('recipe-dismiss').addEventListener('click',dismissRecipes);
+const toastQueue=[];
+let currentToast=null;
+function pauseToast(){clearTimeout(toastTimer)}
+function resumeToast(){
+  pauseToast();
+  if(currentToast&&!document.hidden&&!dlg.open&&!toast.contains(document.activeElement))
+    toastTimer=setTimeout(dismissToast,currentToast.kind==='success'?3500:8000);
+}
+function displayNextToast(){
+  if(currentToast||!toastQueue.length||document.hidden||dlg.open)return;
+  currentToast=toastQueue.shift();
+  toast.dataset.kind=currentToast.kind;
+  $('recipe-view').hidden=currentToast.kind!=='recipes';
+  toast.hidden=false;
+  $('recipe-message').textContent=currentToast.message;
+  resumeToast();
+}
+function dismissToast(){
+  pauseToast();
+  toast.hidden=true;
+  currentToast=null;
+  displayNextToast();
+}
+function notify(message,kind='success'){
+  const last=toastQueue.at(-1)||currentToast;
+  if(last?.message===message&&last.kind===kind)return;
+  toastQueue.push({message,kind});
+  displayNextToast();
+}
+window.maVieToast=notify;
+toast.addEventListener('focusin',pauseToast);
+toast.addEventListener('focusout',()=>queueMicrotask(resumeToast));
+toast.addEventListener('mouseenter',pauseToast);
+toast.addEventListener('mouseleave',resumeToast);
+$('recipe-dismiss').addEventListener('click',dismissToast);
 $('recipe-view').addEventListener('click',()=>{
-  dismissRecipes();
+  dismissToast();
   filter='Toutes';
   render();
   location.hash='table';
@@ -603,9 +650,7 @@ function noticeRecipes(recipes){
   lastSeen=[...new Set([...known,...ids])];
   try{localStorage.setItem(seenKey,JSON.stringify(lastSeen))}catch{}
   if(!previous)return;
-  toast.hidden=false;
-  $('recipe-message').textContent=added===1?'1 nouvelle recette disponible':added+' nouvelles recettes disponibles';
-  expireRecipes();
+  notify(added===1?'1 nouvelle recette disponible':added+' nouvelles recettes disponibles','recipes');
 }
 async function refresh(){
   if(refreshing)return;
@@ -643,7 +688,7 @@ function stopAwake(){if(wake){wake.release().catch(()=>{});wake=null}}
 function timerSeconds(){return session?.end?Math.max(0,Math.ceil((session.end-Date.now())/1000)):Math.max(0,session?.remaining??300)}
 function tickCook(){if(!session)return;const sec=timerSeconds();$('cook-clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');if(session.end&&sec===0){session.end=null;session.remaining=0;session.expired=true;persistCook();try{navigator.vibrate?.(200)}catch{}}$('cook-timer-status').textContent=session.expired?'Minuteur terminé.':'';$('cook-timer').textContent=session.end?'Pause':sec===0?'Redémarrer':'Démarrer';$('cook-minutes').disabled=!!session.end}
 function renderCook(){if(!session)return;const r=session.recipe,done=session.step===r.steps.length;$('cook-count').textContent=done?'Recette terminée':'Étape '+(session.step+1)+' sur '+r.steps.length;$('cook-recipe').textContent=r.title+' · '+session.portions+' pers.';$('cook-title').textContent=done?'Bon appétit !':'Étape '+(session.step+1);$('cook-instruction').textContent=done?'Il ne reste plus qu’à savourer.':r.steps[session.step];$('cook-progress').innerHTML=r.steps.map((_,i)=>'<i class="'+(i<=session.step?'on':'')+'"></i>').join('');$('cook-prev').disabled=session.step===0;$('cook-next').textContent=done?'Retour aux recettes':session.step===r.steps.length-1?'Terminer la recette':'Étape suivante';$('cook-done').hidden=!done;$('cook-done').disabled=!!session.marked;$('cook-timer-box').hidden=done&&!session.end;$('cook-ingredients').hidden=done;$('cook-list').innerHTML=r.ingredients.map(i=>'<li>'+esc(label({...i,quantity:Math.round(i.quantity*session.portions/(r.servings||1)*1000)/1000}))+'</li>').join('');$('cook-minutes').value=session.minutes||5;tickCook();dlg.scrollTop=0}
-function openCook(){if(!session)return;if(!dlg.open)dlg.showModal();renderCook();keepAwake()}
+function openCook(){if(!session)return;pauseToast();if(!dlg.open)dlg.showModal();renderCook();keepAwake()}
 function startCook(r){if(!r.steps.length)return;if(session&&session.recipe.id===r.id){openCook();return}if(session&&!confirm('Remplacer la recette en cours ? Son minuteur sera arrêté.'))return;session={recipe:r,portions:portions(r),step:0,minutes:5,remaining:300,end:null};persistCook();$('cook-status').textContent='';openCook()}
 function closeCook(){persistCook();dlg.close()}
 dlg.addEventListener('close',stopAwake);dlg.addEventListener('cancel',e=>{e.preventDefault();closeCook()});$('cook-close').addEventListener('click',closeCook);$('cook-resume').addEventListener('click',openCook);
@@ -656,9 +701,12 @@ $('cook-reset').addEventListener('click',()=>{if(!session)return;session.end=nul
 $('meal-list').addEventListener('click',e=>{const b=e.target.closest('[data-cook]');if(!b)return;const r=all().find(r=>r.id===b.dataset.cook);if(r)startCook(r)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickCook();keepAwake()}});setInterval(tickCook,250);updateResume();
 
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dlg.open)refresh()});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){pauseToast();return}
+  if(!dlg.open){displayNextToast();resumeToast();refresh()}
+});
 addEventListener('online',()=>{if(!document.hidden&&!dlg.open)refresh()});
-dlg.addEventListener('close',()=>noticeRecipes(catalog));
+dlg.addEventListener('close',()=>{displayNextToast();resumeToast();noticeRecipes(catalog)});
 render();refresh();addEventListener('hashchange',()=>{if(location.hash==='#table')refresh()});
 }
 </script>
