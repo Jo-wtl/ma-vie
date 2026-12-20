@@ -162,3 +162,18 @@ test('Une écriture concurrente entre lecture et PATCH ne peut pas être écras�
   await b.$('cloud-download').click();
   assert.equal(b.$('cloud-conflict').hidden,false);
 });
+test('Dashboard : heure par profil et dernière réussite conservée hors ligne',async()=>{
+  const d=device(server()),guest=d.open();
+  assert.equal(guest.$('sync-link').hidden,true);
+  const a=await guest.login('alice',true);
+  a.auto();await a.tick();
+  const summary=a.$('sync-summary'),last=summary.textContent;
+  assert.match(last,/Dernière synchro à \d\d:\d\d/);
+  assert.equal(d.open().$('sync-summary').textContent,last);
+  a.navigator.onLine=false;a.events.offline();
+  a.account.write(day,{waterMl:500});
+  assert.equal(summary.textContent,'Hors ligne · '+last);
+  a.$('cloud-logout').click();
+  const b=await d.open().login('bob');
+  assert.equal(b.$('sync-summary').textContent,'Mode manuel');
+});

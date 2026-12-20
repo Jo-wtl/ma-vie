@@ -23,7 +23,23 @@ const isObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const equal=(a,b)=>canonical(a)===canonical(b);
 const tableFor=k=>k.startsWith('mavie:d')?tables[0]:tables[storageKeys.indexOf(k)+1];
 let busy=false,timer,again=false,blocked=null,retry=3000;
+const lastKey=prefix+'lastSync';
+let syncError=false;
+function dashboardSync(){
+  const link=$('sync-link');
+  link.hidden=!uid;
+  if(!uid)return;
+  const last=new Date(Number(localStorage.getItem(lastKey)));
+  const time=last.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const date=last.toDateString()===new Date().toDateString()?'':'le '+last.toLocaleDateString('fr-FR')+' ';
+  const label=last.getTime()?'Dernière synchro '+date+'à '+time:'';
+  const notice=blocked?'Conflit à résoudre':navigator.onLine===false?'Hors ligne':syncError?'Échec de synchro':
+    keys().some(k=>entry(k)?.dirty)?'En attente':!automatic()?'Mode manuel':'';
+  link.dataset.state=notice?'attention':'ok';
+  $('sync-summary').textContent=[notice,label].filter(Boolean).join(' · ')||'Première synchro en attente';
+}
 function status(text,state='',toast=false){
+  dashboardSync();
   $('cloud-status').textContent=text;
   $('cloud-status').dataset.state=state;
   if(toast)window.maVieToast?.(text,state==='ok'?'success':'error');
@@ -157,6 +173,10 @@ function conflict(k,row){
 }
 function resetConflict(){blocked=null;$('cloud-conflict').hidden=true}
 async function sync(mode,onlyKey){
+  try{await syncRecords(mode,onlyKey)}
+  catch(e){syncError=true;throw e}
+}
+async function syncRecords(mode,onlyKey){
   if(!active()||!uid||(mode==='auto'&&!automatic()))return;
   if(navigator.onLine===false)throw new TypeError('offline');
   status('Synchronisation…');
@@ -187,6 +207,8 @@ async function sync(mode,onlyKey){
   retry=3000;
   if(blocked){status('Conflit à résoudre dans les réglages.','error',true);return}
   if(keys().some(k=>entry(k)?.dirty)){status('Modifications locales en attente.');return}
+  syncError=false;
+  localStorage.setItem(lastKey,String(Date.now()));
   const msg=mode==='upload'?(sent?'Sauvegarde vérifiée.':'Déjà sauvegardé.')
     :mode==='download'?(changed.length?'Données récupérées.':'Aucune nouvelle donnée à récupérer.')
     :'Synchronisé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -270,18 +292,21 @@ for(const choice of ['local','cloud']){
 $('cloud-export').addEventListener('click',()=>run(async()=>{const content=JSON.stringify({version:1,exportedAt:new Date().toISOString(),data:snapshot()},null,2);const blob=new Blob([content],{type:'application/json'}),url=window.URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ma-vie-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>window.URL.revokeObjectURL(url),1000);status('Sauvegarde complète préparée. À conserver en privé.','success')}));
 function resume(){
   if(!active()){document.body.hidden=true;location.reload();return}
+  dashboardSync();
   if(!document.hidden)schedule(400);
 }
 window.addEventListener('online',resume);
-window.addEventListener('offline',()=>{if(automatic())status('Hors ligne · reprise à la reconnexion.')});
+window.addEventListener('offline',()=>{dashboardSync();if(automatic())status('Hors ligne · reprise à la reconnexion.')});
 document.addEventListener('visibilitychange',resume);
 window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
 window.addEventListener('storage',e=>{
   if(!active()){document.body.hidden=true;location.reload();return}
+  dashboardSync();
   if(uid&&e.key===autoKey){updateUI();schedule()}
   if(uid&&e.key?.startsWith(prefix)&&validKey(e.key.slice(prefix.length)))refreshView([e.key.slice(prefix.length)]);
 });
 $('cook-dialog').addEventListener('close',()=>schedule(500));
+dashboardSync();
 updateUI();
 if(uid){
   status(automatic()?'Synchronisation en attente…':'Compte connecté · synchronisation manuelle.');
