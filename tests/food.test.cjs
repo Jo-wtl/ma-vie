@@ -55,3 +55,18 @@ test('CSV ancien, nouveaux compteurs, graphique énergie et restauration',async(
   assert.match(b.el('meals-ring').innerHTML,/Maison<b>1/);
   assert.equal(app(b.writes).run('stock()'),4);
 });
+test('Courbe d’eau : valeurs manquantes, repère, moyenne et navigation',()=>{
+  const a=app({'mavie:d2027-01-01':{waterMl:500},'mavie:d2027-01-03':{waterMl:2000}});
+  const graph=a.el('wcols');
+  assert.match(graph.innerHTML,/Repère 1,5 L/);
+  assert.doesNotMatch(graph.innerHTML,/polyline/);
+  assert.equal(a.el('wavg').textContent,'1,25 L');
+  a.el('water-readout').click({target:{closest:()=>a.el('water-back')}});
+  assert.match(a.el('wlab').textContent,/Non renseigné/);
+  a.run("days['2027-01-02']={waterMl:750};period='14';renderProg()");
+  assert.match(graph.innerHTML,/polyline/);
+  assert.equal((graph.innerHTML.match(/data-day=/g)||[]).length,14);
+  a.clock.date='2027-02-01';a.run("period='month';renderProg()");
+  assert.match(graph.innerHTML,/Ajoute un verre/);
+  assert.doesNotMatch(graph.innerHTML,/NaN|Infinity/);
+});

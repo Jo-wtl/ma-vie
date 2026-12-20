@@ -122,7 +122,7 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
 .en{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:64px;margin-top:14px}
 .en i{display:block;border-radius:4px;background:var(--lemon)}.en i.x{background:#2a2a2f;height:6px}
 </style>
-<section class="view" id="v-progression"><header class="row"><div><div class="brand">ma vie.</div><div class="mute">Ton quotidien en un coup d’œil</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header><h1 class="p-title">Ma progression.</h1><div class="p-period"><button data-period="7" aria-pressed="true">7 jours</button><button data-period="14" aria-pressed="false">14 jours</button><button data-period="month" aria-pressed="false">Ce mois</button></div><div class="sec"><b>Hydratation</b></div><div class="card"><div class="p-num" id="wavg"></div><small class="mute" id="p-caption"></small><div class="p-graph" id="wcols"></div><small class="mute" id="wlab" role="status"></small></div><section id="food-report"><div class="sec"><b>Mes repas</b><span id="prepared"></span></div><div class="card ring-wrap" id="meals-ring"></div></section><div class="sec"><b>Mes habitudes</b></div><div class="card" id="reg"></div><div class="sec"><b>Mon calendrier</b><span id="mtitle"></span></div><div class="card"><div class="cal" id="cal"></div><small class="mute" id="p-detail" role="status"></small></div><div class="sec"><b>Mon énergie</b><span>Facultatif</span></div><div class="card ring-wrap" id="en"></div></section>
+<section class="view" id="v-progression"><header class="row"><div><div class="brand">ma vie.</div><div class="mute">Ton quotidien en un coup d’œil</div></div><a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a></header><h1 class="p-title">Ma progression.</h1><div class="p-period"><button data-period="7" aria-pressed="true">7 jours</button><button data-period="14" aria-pressed="false">14 jours</button><button data-period="month" aria-pressed="false">Ce mois</button></div><div class="sec"><b>Hydratation</b></div><div class="card"><div class="p-num" id="wavg"></div><small class="mute" id="p-caption"></small><div class="p-graph" id="wcols"></div><div class="water-readout" id="water-readout"><button id="water-back" aria-label="Jour précédent">‹</button><span id="wlab" role="status"></span><button id="water-forward" aria-label="Jour suivant">›</button></div></div><section id="food-report"><div class="sec"><b>Mes repas</b><span id="prepared"></span></div><div class="card ring-wrap" id="meals-ring"></div></section><div class="sec"><b>Mes habitudes</b></div><div class="card" id="reg"></div><div class="sec"><b>Mon calendrier</b><span id="mtitle"></span></div><div class="card"><div class="cal" id="cal"></div><small class="mute" id="p-detail" role="status"></small></div><div class="sec"><b>Mon énergie</b><span>Facultatif</span></div><div class="card ring-wrap" id="en"></div></section>
 
 <style>
 .set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}
@@ -349,14 +349,31 @@ nav a span{line-height:1.2;text-align:center}
 #v-table [data-action=favorite][aria-pressed=true] svg{fill:currentColor}
 #v-table .meal-toolbar{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
 #v-table .meal-toolbar button{width:100%;padding-inline:8px}
-.p-title{font-size:clamp(34px,9vw,44px);font-weight:500;letter-spacing:-.045em;margin:24px 0 18px}.p-period{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#ffffff0b;border-radius:22px;border:1px solid #ffffff20}.p-period button{min-height:44px;border-radius:18px;font-size:13px}.p-period button[aria-pressed=true]{background:#e6dff5;color:#201b2d}#v-progression .card{padding:16px;border:1px solid #ffffff24;border-radius:24px;background:linear-gradient(145deg,#ffffff13,#ffffff06)}.p-num{font-size:40px;color:#ded6fa;letter-spacing:-.04em}.p-graph{display:flex;gap:3px;margin:18px 0 10px}.p-graph button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0}.p-track{height:110px;width:75%;border-radius:5px;background:#ffffff09;display:flex;align-items:flex-end;overflow:hidden}.p-track i{display:block;width:100%;background:#ded6fa;border-radius:5px}.p-graph small{font-size:9px;color:var(--mute)}.p-habit+.p-habit{margin-top:16px}.p-label{display:flex;gap:8px;align-items:center;font-size:14px}.p-cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;margin-top:10px}.p-cells span{height:12px;border-radius:4px}.p-day{position:relative;aspect-ratio:1;border-radius:10px;background:#ffffff08;color:var(--ink)}.p-day:disabled{opacity:.3}.p-day.t{outline:1px solid #ded6fa}.p-day i{position:absolute;width:4px;height:4px;background:#ded6fa;border-radius:50%;bottom:4px;left:calc(50% - 2px)}.p-energy{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px}.p-energy span{display:flex;align-items:center;gap:5px}.p-energy i{width:8px;height:8px;border-radius:3px}
+.p-title{font-size:clamp(34px,9vw,44px);font-weight:500;letter-spacing:-.045em;margin:24px 0 18px}.p-period{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#ffffff0b;border-radius:22px;border:1px solid #ffffff20}.p-period button{min-height:44px;border-radius:18px;font-size:13px}.p-period button[aria-pressed=true]{background:#e6dff5;color:#201b2d}#v-progression .card{padding:16px;border:1px solid #ffffff24;border-radius:24px;background:linear-gradient(145deg,#ffffff13,#ffffff06)}.p-num{font-size:40px;color:#ded6fa;letter-spacing:-.04em}.p-graph{margin:14px 0 30px}
+.water-key{font-size:12px;color:#ded6fa;text-align:right;margin-bottom:18px}
+.water-key:before{content:"";display:inline-block;width:23px;border-top:1px dashed;vertical-align:middle;margin-right:6px}
+.water-plot{position:relative;margin-left:44px;height:142px;border-block:1px solid #ffffff20;background:linear-gradient(transparent 49.6%,#ffffff12 50%,transparent 50.4%)}
+.water-plot svg{display:block;width:100%;height:100%;overflow:visible}
+.water-max,.water-min{position:absolute;right:calc(100% + 6px);font-size:11px;color:var(--mute);white-space:nowrap;transform:translateY(-50%)}
+.water-max{top:0}.water-min{top:100%}
+.water-empty{position:absolute;top:50%;left:0;right:0;text-align:center;color:var(--mute);font-size:12px}
+.water-plot button{position:absolute;top:0;height:100%;transform:translateX(-50%);padding:0}
+.water-plot button i{position:absolute;left:50%;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;background:#83e1df;box-shadow:0 0 0 1px #242525}
+.water-plot small{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);color:var(--mute);font-size:11px}
+.water-plot [aria-pressed=true]{background:linear-gradient(90deg,transparent 0%,#83e1df14 50%,transparent 100%)}
+.water-plot [aria-pressed=true] i{background:white;box-shadow:0 0 0 3px #64bebb,0 0 0 7px #83e1df25}
+.water-plot [aria-pressed=true] small{color:#83e1df}
+.water-readout{display:flex;align-items:center;justify-content:space-between;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+.water-readout button{border:1px solid #ffffff20;border-radius:50%;min-width:44px;height:44px;font-size:22px}
+.water-readout button:disabled{opacity:.35}
+.p-habit+.p-habit{margin-top:16px}.p-label{display:flex;gap:8px;align-items:center;font-size:14px}.p-cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;margin-top:10px}.p-cells span{height:12px;border-radius:4px}.p-day{position:relative;aspect-ratio:1;border-radius:10px;background:#ffffff08;color:var(--ink)}.p-day:disabled{opacity:.3}.p-day.t{outline:1px solid #ded6fa}.p-day i{position:absolute;width:4px;height:4px;background:#ded6fa;border-radius:50%;bottom:4px;left:calc(50% - 2px)}.p-energy{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px}.p-energy span{display:flex;align-items:center;gap:5px}.p-energy i{width:8px;height:8px;border-radius:3px}
 
 /* Aqua editorial */
 body{--bg:#0c1929;--ink:#f7fbfa;--mute:#c2d6e0;--dim:#b3d0db;--line:#ffffff30;--aqua:#83e1df;--lime:#d8efac;background:#0c1929}
 body::before{background:radial-gradient(ellipse at 92% 8%,#148caa88,transparent 52%),radial-gradient(ellipse at 0% 40%,#3759b17a,transparent 55%),radial-gradient(ellipse at 100% 88%,#147d7866,transparent 55%),#0c1929}
 #v-aujourdhui .water{background:linear-gradient(125deg,#14617eaa,#15334c90);border-color:#83e1df66}
 #v-aujourdhui .water-add,#v-table #meal-random{background:#83e1df;color:#092b35}
-#v-aujourdhui .segs i.on,.p-track i{background:#83e1df}
+#v-aujourdhui .segs i.on{background:#83e1df}
 .p-num{color:#83e1df}
 #v-aujourdhui .rt:nth-child(1){background:linear-gradient(145deg,#a58b3944,#ffffff08)}
 #v-aujourdhui .rt:nth-child(2){background:linear-gradient(145deg,#9471ce50,#ffffff08)}
@@ -401,7 +418,7 @@ body::before{background:linear-gradient(180deg,#14141445,#11111180),radial-gradi
 #v-aujourdhui .water-add,#v-table #meal-random{background:#e8e8e5;color:#202020}
 #v-aujourdhui .water-add:active,#v-table #meal-random:active{background:#83e1df;color:#132b2b}
 #v-aujourdhui .chip[aria-pressed=true]{background:#83e1df;color:#132b2b;border-color:#83e1df}
-.p-num{color:var(--ink)}.p-track i{background:#bcbcbc}
+.p-num{color:var(--ink)}
 nav,body.scroll-quiet nav{background:#242424d9;border-color:#ffffff30;box-shadow:0 8px 28px #00000040}
 nav a[aria-current=page]{color:#83e1df;background:#ffffff0b}
 #v-table .meal-filter button,#v-table .meal-toolbar .ghost{background:#272727a8}
@@ -646,15 +663,51 @@ function renderToday(){
 }
 
 /* Progression */
+let selectedWaterDay=null;
+function waterGraph(w,vals){
+  const goal=settings.goal,top=Math.ceil(Math.max(goal,...vals,500)/500)*500;
+  const x=i=>w.length===1?50:5+i*90/(w.length-1);
+  const y=v=>100-100*v/top;
+  const hasData=vals.some(v=>v>0);
+  const selected=w.includes(selectedWaterDay)?w.indexOf(selectedWaterDay):w.length-1;
+  const label=i=>parse(w[i]).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' · '+(vals[i]>0?L(vals[i]):'Non renseigné');
+  const step=Math.ceil((w.length-1)/6)||1;
+  let strokes='',points='',from=0;
+  // Interrompre la courbe quand une journée n’a pas de mesure.
+  for(let i=0;i<w.length;i++){
+    if(vals[i]<=0){from=i+1;continue}
+    if(i>from&&!(vals[i+1]>0)){
+      const line=vals.slice(from,i+1).map((v,j)=>x(from+j)+','+y(v)).join(' ');
+      strokes+='<polygon points="'+x(from)+',100 '+line+' '+x(i)+',100" fill="url(#water-fill)"/>'+
+        '<polyline points="'+line+'" fill="none" stroke="#83e1df" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+    }
+  }
+  for(let i=0;i<w.length;i++){
+    const show=i===w.length-1||(i%step===0&&w.length-1-i>=step/2);
+    points+='<button type="button" data-day="'+w[i]+'" aria-label="'+esc(label(i))+'" aria-pressed="'+(selected===i)+'" style="left:'+x(i)+'%;width:'+Math.min(16,90/Math.max(1,w.length-1))+'%">'+
+      (vals[i]>0?'<i style="top:'+y(vals[i])+'%"></i>':'')+
+      (show?'<small>'+parse(w[i]).getDate()+'</small>':'')+'</button>';
+  }
+  $('wcols').innerHTML='<div class="water-key">Repère '+L(goal)+'</div><div class="water-plot">'+
+    '<span class="water-max">'+L(top)+'</span><span class="water-min">0 L</span>'+
+    '<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">'+
+    '<defs><linearGradient id="water-fill" x2="0" y2="1"><stop stop-color="#83e1df" stop-opacity=".32"/><stop offset="1" stop-color="#83e1df" stop-opacity=".02"/></linearGradient></defs>'+
+    '<path d="M0 '+y(goal)+'H100" stroke="#ded6fa" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>'+strokes+'</svg>'+
+    (hasData?'':'<span class="water-empty">Ajoute un verre dans Aujourd’hui</span>')+points+'</div>';
+  $('wlab').textContent=label(selected);
+  $('water-back').disabled=selected===0;
+  $('water-forward').disabled=selected===w.length-1;
+  $('water-back').dataset.day=w[selected-1]||'';
+  $('water-forward').dataset.day=w[selected+1]||'';
+}
 let period='7';
 function renderProg(){
 const now=new Date(),first=new Date(now.getFullYear(),now.getMonth(),1),nd=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
 const w=period==='month'?Array.from({length:now.getDate()},(_,i)=>key(new Date(now.getFullYear(),now.getMonth(),i+1))):last(Number(period));
-const vals=w.map(k=>days[k]?.waterMl||0),recorded=vals.filter(v=>v>0),max=Math.max(settings.goal,250,...vals);
+const vals=w.map(k=>days[k]?.waterMl||0),recorded=vals.filter(v=>v>0);
 $('wavg').textContent=recorded.length?L(Math.round(recorded.reduce((a,b)=>a+b,0)/recorded.length)):'—';
 $('p-caption').textContent=recorded.length?'Moyenne des jours avec eau enregistrée':'Aucune eau enregistrée';
-$('wcols').innerHTML=w.map((k,i)=>'<button data-day="'+k+'" aria-label="'+k+' : '+(vals[i]?L(vals[i]):'non renseigné')+'"><span class="p-track"><i style="height:'+vals[i]/max*100+'%"></i></span><small>'+(w.length<=14||i%5===0?parse(k).getDate():'·')+'</small></button>').join('');
-$('wlab').textContent='Sélectionne un jour pour voir le détail.';
+waterGraph(w,vals);
 foodChart(w);
 $('reg').innerHTML=daily().map(h=>'<div class="p-habit"><div class="row"><span class="p-label">'+ic(h.i,18,h.c)+esc(h.t)+'</span><span>'+w.filter(k=>days[k]?.[h.k]).length+' j</span></div><div class="p-cells" style="--n:'+w.length+'">'+w.map(k=>'<span title="'+k+'" style="background:'+(days[k]?.[h.k]?h.c:'#ffffff0d')+'"></span>').join('')+'</div></div>').join('')||'Aucune routine active.';
 $('mtitle').textContent=cap(first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}));
@@ -666,7 +719,16 @@ const E={low:['Basse','#ffba89'],medium:['Moyenne','#c4b5fd'],good:['Bonne','#83
 ring('en',Object.entries(E).map(([k,[label,color]])=>[label,w.filter(x=>days[x]?.energy===k).length,color]),'j. saisis','Aucune énergie renseignée sur cette période.');
 }
 document.querySelector('.p-period').addEventListener('click',e=>{const b=e.target.closest('[data-period]');if(!b)return;period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderProg()});
-$('wcols').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){const k=b.dataset.day,v=days[k]?.waterMl;$('wlab').textContent=k+' · '+(v>0?L(v):'Non renseigné')}});
+function inspectWater(e){
+  const b=e.target.closest('[data-day]');
+  if(!b?.dataset.day)return;
+  selectedWaterDay=b.dataset.day;
+  const focus=b===document.activeElement&&b.parentElement?.classList.contains('water-plot');
+  renderProg();
+  if(focus)$('wcols').querySelector('[data-day="'+selectedWaterDay+'"]')?.focus({preventScroll:true});
+}
+$('wcols').addEventListener('click',inspectWater);
+$('water-readout').addEventListener('click',inspectWater);
 $('cal').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const k=b.dataset.date,d=days[k],items=daily().filter(h=>d?.[h.k]).map(h=>h.t);
 if(!settings.off.cooked){
   if(count(d?.prepared))items.push('Préparées · '+d.prepared);
