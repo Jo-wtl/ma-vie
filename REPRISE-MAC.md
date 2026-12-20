@@ -1,6 +1,6 @@
 # Ma Vie V3.0 — Tests sur Mac
 
-Branche de développement `feature/v30-cloud-sync` (PR #10). La bêta inclut les corrections de confidentialité et le catalogue de la V2.9.2.
+Branche de développement `feature/v30-cloud-sync` (PR #10). La V3.0 inclut les corrections de confidentialité et le catalogue de la V2.9.2.
 
 ## Lancer depuis la copie Git existante du projet
 Dans Terminal, depuis le dossier du dépôt, exécuter :
@@ -17,7 +17,7 @@ Ouvrir http://127.0.0.1:8030/ dans Safari. Ce port sépare le test du stockage d
 - Dans un profil de test vide, ajouter un verre fictif. Dans Réglages > Synchronisation privée, exporter la sauvegarde complète sans se connecter. Vérifier la présence de la journée dans le JSON. Garder les exports privés.
 - Tester le mode hors ligne après un premier chargement. Vérifier les recettes et le formulaire. Ne jamais déposer d’export ou d’identifiants dans le dépôt.
 
-## Avant la mise en production
+## Contrôles de validation
 - Utiliser deux comptes fictifs et deux profils de navigateur vierges et distincts. La déconnexion conserve les données locales. Ne pas utiliser un profil partagé pour plusieurs personnes.
 - Vérifier le schéma, les permissions et l’isolation des quatre tables dans Supabase. Tester les refus de lecture et d’écriture intercomptes indépendamment des filtres de l’interface.
 - Vérifier sauvegarde, récupération sur profil vierge, conflits et reprise après erreur réseau. Tester sur Safari et iPhone.
