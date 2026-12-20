@@ -149,7 +149,19 @@ nav a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--
 nav a[aria-current=page]{color:var(--ink);font-weight:700}
 .fab{width:72px;height:72px;justify-self:center;margin-top:-40px;border-radius:50%;border:6px solid var(--bg);background:var(--lime);display:grid;place-items:center;transition:transform .15s}
 .fab:active{transform:scale(.92)}
+#recipe-toast{position:fixed;z-index:20;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border:1px solid #ffffff38;border-radius:22px;background:#232526f5;color:#fff;box-shadow:0 8px 26px #0005;font-size:15px;line-height:1.3;font-weight:600}
+#recipe-toast[hidden]{display:none}
+#recipe-toast span{flex:1}
+#recipe-toast button{min-width:44px;min-height:44px;border:0;border-radius:16px;background:none;color:inherit;padding:0;font:inherit;cursor:pointer}
+#recipe-toast #recipe-view{background:#88e3da;color:#152523;padding:0 14px}
+#recipe-toast #recipe-dismiss{font-size:23px}
+@media(prefers-reduced-motion:no-preference){#recipe-toast{animation:recipe-in .22s ease-out}@keyframes recipe-in{from{opacity:0;transform:translate(-50%,-10px)}}}
 </style>
+<aside hidden id="recipe-toast" aria-label="Nouveautés">
+  <span id="recipe-message" role="status" aria-atomic="true"></span>
+  <button type="button" id="recipe-view">Voir</button>
+  <button type="button" id="recipe-dismiss" aria-label="Fermer la notification">×</button>
+</aside>
 <nav aria-label="Navigation"><div>
   <a href="#aujourdhui" data-i="droplet" data-l="Aujourd'hui"></a>
   
@@ -561,7 +573,66 @@ $('meal-list').addEventListener('click',e=>{const p=e.target.closest('[data-port
 $('meal-shopping').addEventListener('change',e=>{const k=e.target.dataset.shop;if(!k)return;const i=shopping().find(x=>x[0]===k)?.[1];if(e.target.checked&&i)state.checked[k]=i.quantity;else delete state.checked[k];save()});
 $('meal-random').addEventListener('click',()=>{const pool=catalog.filter(r=>r.id!==picked);if(!pool.length)return;picked=pool[Math.floor(Math.random()*pool.length)].id;filter='Toutes';render();$('recipe-'+picked)?.scrollIntoView({block:'start'})});
 $('meal-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shopping().filter(([k,i])=>state.checked[k]!==i.quantity).map(([,i])=>label(i)).join('\n'));$('meal-copy-status').textContent='Liste copiée.'}catch{$('meal-copy-status').textContent='Copie indisponible.'}});
-async function refresh(){try{const response=await fetch('recettes.json');if(!response.ok)throw Error();const v=await response.json();if(!Array.isArray(v.recipes)||!v.recipes.every(r=>typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)))throw Error();catalog=v.recipes;for(const r of catalog){if(state.selected[r.id])state.selected[r.id]=r;if(state.favorites[r.id])state.favorites[r.id]=r}save();$('meal-status').textContent='';render()}catch{$('meal-status').textContent='Catalogue indisponible. Tes favoris et ton menu restent accessibles.';render()}}
+// Catalogue public : suivi local sans données de compte ni transfert cloud.
+const toast=$('recipe-toast'), seenKey='ma-vie-recipe-ids-v1';
+let lastSeen=null, toastTimer, refreshing=false;
+function dismissRecipes(){clearTimeout(toastTimer);toast.hidden=true}
+function expireRecipes(){clearTimeout(toastTimer);toastTimer=setTimeout(dismissRecipes,8000)}
+toast.addEventListener('focusin',()=>clearTimeout(toastTimer));
+toast.addEventListener('focusout',expireRecipes);
+$('recipe-dismiss').addEventListener('click',dismissRecipes);
+$('recipe-view').addEventListener('click',()=>{
+  dismissRecipes();
+  filter='Toutes';
+  render();
+  location.hash='table';
+  window.scrollTo(0,0);
+});
+function noticeRecipes(recipes){
+  if(document.hidden||dlg.open)return;
+  const ids=[...new Set(recipes.map(r=>r.id))];
+  if(!ids.length||ids.some(id=>!id.trim()))return;
+  let previous=lastSeen;
+  try{
+    const stored=JSON.parse(localStorage.getItem(seenKey));
+    if(Array.isArray(stored))previous=stored;
+  }catch{}
+  const known=new Set(previous);
+  const added=ids.filter(id=>!known.has(id)).length;
+  if(previous&&!added)return;
+  lastSeen=[...new Set([...known,...ids])];
+  try{localStorage.setItem(seenKey,JSON.stringify(lastSeen))}catch{}
+  if(!previous)return;
+  toast.hidden=false;
+  $('recipe-message').textContent=added===1?'1 nouvelle recette disponible':added+' nouvelles recettes disponibles';
+  expireRecipes();
+}
+async function refresh(){
+  if(refreshing)return;
+  refreshing=true;
+  try{
+    const response=await fetch('recettes.json',{cache:'no-cache'});
+    if(!response.ok)throw Error();
+    const v=await response.json();
+    if(!Array.isArray(v.recipes)||!v.recipes.every(r=>typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)))throw Error();
+    const changed=JSON.stringify(catalog)!==JSON.stringify(v.recipes);
+    catalog=v.recipes;
+    $('meal-status').textContent='';
+    if(changed){
+      for(const r of catalog){
+        if(state.selected[r.id])state.selected[r.id]=r;
+        if(state.favorites[r.id])state.favorites[r.id]=r;
+      }
+      save();
+      render();
+    }
+    noticeRecipes(catalog);
+  }catch{
+    $('meal-status').textContent='Catalogue indisponible. Tes favoris et ton menu restent accessibles.';
+    render();
+  }finally{refreshing=false}
+}
+
 
 const cookKey='mavie-cooking-v1',dlg=$('cook-dialog');let session=null,wake=null;
 try{const v=JSON.parse(localStorage.getItem(cookKey)||'null');if(v&&Array.isArray(v.recipe?.steps)&&v.recipe.steps.length&&Array.isArray(v.recipe.ingredients)&&Number.isInteger(v.step)&&v.step>=0&&v.step<=v.recipe.steps.length)session=v}catch{}
@@ -585,6 +656,9 @@ $('cook-reset').addEventListener('click',()=>{if(!session)return;session.end=nul
 $('meal-list').addEventListener('click',e=>{const b=e.target.closest('[data-cook]');if(!b)return;const r=all().find(r=>r.id===b.dataset.cook);if(r)startCook(r)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickCook();keepAwake()}});setInterval(tickCook,250);updateResume();
 
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dlg.open)refresh()});
+addEventListener('online',()=>{if(!document.hidden&&!dlg.open)refresh()});
+dlg.addEventListener('close',()=>noticeRecipes(catalog));
 render();refresh();addEventListener('hashchange',()=>{if(location.hash==='#table')refresh()});
 }
 </script>
