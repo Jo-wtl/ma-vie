@@ -1,0 +1,315 @@
+(() => {
+'use strict';
+const URL='https://bsytqcwylyxkmginvvju.supabase.co';
+const KEY='sb_publishable_m43DXbmL2OJ8PW5KWucNgg_l0f5HtES';
+const $=id=>document.getElementById(id);
+const tables=['daily_logs','user_settings','meal_state','cooking_sessions'];
+const storageKeys=['mavie:settings','mavie-meals-v1','mavie-cooking-v1'];
+const validKey=k=>storageKeys.includes(k)||/^mavie:d\d{4}-\d{2}-\d{2}$/.test(k);
+function canonical(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(canonical).join(',')+']';return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}'}
+const authKey='ma-vie.auth.v1';
+const readJSON=(storage,key)=>JSON.parse(storage.getItem(key)||'null');
+const authStore=sessionStorage.getItem(authKey)?sessionStorage:localStorage;
+const auth=()=>readJSON(authStore,authKey);
+const initial=auth();
+const uid=initial?.id;
+const prefix=uid?'ma-vie.profile.'+uid+'.':'';
+const autoKey=prefix+'auto';
+const automatic=()=>!!uid&&localStorage.getItem(autoKey)==='1';
+const active=()=>auth()?.id===uid&&auth()?.login===initial?.login;
+const closed={closed:true};
+const entry=k=>readJSON(localStorage,prefix+k);
+const isObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const equal=(a,b)=>canonical(a)===canonical(b);
+const tableFor=k=>k.startsWith('mavie:d')?tables[0]:tables[storageKeys.indexOf(k)+1];
+let busy=false,timer,again=false,blocked=null,retry=3000;
+const lastKey=prefix+'lastSync';
+let syncError=false;
+function dashboardSync(){
+  const link=$('sync-link');
+  link.hidden=!uid;
+  if(!uid)return;
+  const last=new Date(Number(localStorage.getItem(lastKey)));
+  const time=last.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const date=last.toDateString()===new Date().toDateString()?'':'le '+last.toLocaleDateString('fr-FR')+' ';
+  const label=last.getTime()?'Dernière synchro '+date+'à '+time:'';
+  const notice=blocked?'Conflit à résoudre':navigator.onLine===false?'Hors ligne':syncError?'Échec de synchro':
+    keys().some(k=>entry(k)?.dirty)?'En attente':!automatic()?'Mode manuel':'';
+  link.dataset.state=notice?'attention':'ok';
+  $('sync-summary').textContent=[notice,label].filter(Boolean).join(' · ')||'Première synchro en attente';
+}
+function status(text,state='',toast=false){
+  dashboardSync();
+  $('cloud-status').textContent=text;
+  $('cloud-status').dataset.state=state;
+  if(toast)window.maVieToast?.(text,state==='ok'?'success':'error');
+}
+function read(k){
+  if(!validKey(k))throw Error('Clé inconnue.');
+  const value=entry(k);
+  return uid?value?.data??null:value;
+}
+function keys(){
+  const result=[];
+  for(let i=0;i<localStorage.length;i++){
+    const name=localStorage.key(i);
+    if(name?.startsWith(prefix)&&validKey(name.slice(prefix.length)))result.push(name.slice(prefix.length));
+  }
+  return result;
+}
+function snapshot(){
+  const data={};
+  for(const k of keys()){const v=read(k);if(v)data[k]=v}
+  return data;
+}
+function write(k,value){
+  if(!validKey(k)||!active())throw Error('Session modifiée.');
+  if(!uid){
+    if(value===null)localStorage.removeItem(k);
+    else localStorage.setItem(k,JSON.stringify(value));
+    return;
+  }
+  const old=entry(k);
+  const data=value??closed;
+  if(equal(old?.data,data))return;
+  localStorage.setItem(prefix+k,JSON.stringify({data,base:old?.base??null,dirty:true}));
+  if(!blocked)status(automatic()?'Modifications en attente…':'Modifications locales à sauvegarder.');
+  schedule(900);
+}
+window.maVieAccount={connected:!!uid,read,write,snapshot};
+function refreshView(changes){
+  if(changes.length)window.dispatchEvent(new CustomEvent('mavie-refresh',{detail:changes}));
+}
+function updateUI(){
+  $('cloud-login').hidden=!!uid;
+  $('cloud-controls').hidden=!uid;
+  $('cloud-user').textContent=uid?'Compte connecté · '+(authStore===localStorage?'appareil personnel':'session temporaire'):'';
+  $('cloud-auto').checked=automatic();
+  for(const id of ['cloud-upload','cloud-download','use-cloud','use-local','cloud-auto'])$(id).disabled=busy;
+  for(const el of $('cloud-login').elements)el.disabled=busy;
+}
+async function request(path,{method='GET',body,token}={}){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+    const headers={apikey:KEY};
+    if(token)headers.Authorization='Bearer '+token;
+    if(body!==undefined)headers['Content-Type']='application/json';
+    if(path.startsWith('/rest/')&&method!=='GET')headers.Prefer='return=representation';
+    const response=await fetch(URL+path,{method,headers,body:JSON.stringify(body),signal:controller.signal,
+      cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!response.ok)throw Object.assign(Error('Requête refusée ('+response.status+').'),{
+      code:response.status,expired:path.includes('grant_type=refresh_token')&&[400,401,403].includes(response.status)
+    });
+    const text=await response.text();
+    return text?JSON.parse(text):null;
+  }finally{clearTimeout(timeout)}
+}
+function credentials(result,login){
+  if(!result?.user?.id||!result.access_token||!result.refresh_token||!(result.expires_in>0))
+    throw Error('Connexion non valide.');
+  return {login,id:result.user.id,access:result.access_token,refresh:result.refresh_token,expires:Date.now()+result.expires_in*1000};
+}
+async function token(){
+  if(!uid||!active())throw Error('Session terminée.');
+  const current=auth();
+  if(current.expires>Date.now()+60000)return current.access;
+  const result=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:current.refresh}});
+  const next=credentials(result,current.login);
+  if(!active()||next.id!==uid)throw Error('Session modifiée.');
+  authStore.setItem(authKey,JSON.stringify(next));
+  return next.access;
+}
+const encode=encodeURIComponent;
+const owner='user_id=eq.'+encode(uid);
+function checkRow(table,row){
+  const k=table===tables[0]?'mavie:d'+row.log_date:storageKeys[tables.indexOf(table)-1];
+  if(!row||row.user_id!==uid||!validKey(k)||!isObject(row.data)||!row.updated_at)
+    throw Error('Format cloud inattendu. Vérifie les colonnes data et updated_at.');
+  return k;
+}
+async function remote(){
+  const rows=new Map();
+  for(const table of tables){
+    const order=table===tables[0]?'log_date':'user_id';
+    for(let offset=0;;){
+      const batch=await request('/rest/v1/'+table+'?select=*&'+owner+'&order='+order+'&limit=500&offset='+offset,{token:await token()});
+      if(!Array.isArray(batch))throw Error('Réponse cloud inattendue.');
+      for(const row of batch){
+        const k=checkRow(table,row);
+        if(rows.has(k))throw Error('Doublon dans la sauvegarde.');
+        rows.set(k,row);
+      }
+      if(batch.length<500)break;
+      offset+=batch.length;
+    }
+  }
+  return rows;
+}
+async function push(k,item){
+  const table=tableFor(k),daily=table===tables[0];
+  const date=daily?k.slice(7):null;
+  const where=owner+(daily?'&log_date=eq.'+date:'');
+  const stamp=new Date(Math.max(Date.now(),Date.parse(item.base||'1970-01-01')+1)).toISOString();
+  const result=await request('/rest/v1/'+table+(item.base?'?'+where+'&updated_at=eq.'+encode(item.base):''),{
+    method:item.base?'PATCH':'POST',token:await token(),
+    body:item.base?{data:item.data,updated_at:stamp}:{user_id:uid,...(daily?{log_date:date}:{}),data:item.data}
+  });
+  if(!Array.isArray(result)||result.length!==1||checkRow(table,result[0])!==k||!equal(result[0].data,item.data))
+    throw Error('Écriture non confirmée. Relance la synchronisation.');
+  if(!active())return;
+  // Une modification survenue pendant la requête reste en attente.
+  const latest=entry(k);
+  if(latest&&latest.base===item.base)localStorage.setItem(prefix+k,JSON.stringify({
+    data:latest.data,base:result[0].updated_at,dirty:!equal(latest.data,item.data)
+  }));
+}
+function conflict(k,row){
+  if(blocked)return;
+  blocked={k,row,local:entry(k)};
+  const label=({'mavie:settings':'Réglages et prénom','mavie-meals-v1':'Menus et favoris','mavie-cooking-v1':'Cuisine en cours'})[k]||'Journée du '+k.slice(7);
+  $('conflict-label').textContent=label+' · Deux versions différentes. Exporte ta copie avant de choisir.';
+  $('cloud-conflict').hidden=false;
+}
+function resetConflict(){blocked=null;$('cloud-conflict').hidden=true}
+async function sync(mode,onlyKey){
+  try{await syncRecords(mode,onlyKey)}
+  catch(e){syncError=true;throw e}
+}
+async function syncRecords(mode,onlyKey){
+  if(!active()||!uid||(mode==='auto'&&!automatic()))return;
+  if(navigator.onLine===false)throw new TypeError('offline');
+  status('Synchronisation…');
+  const rows=await remote();
+  if(!active())return;
+  const changed=[];
+  let sent=0;
+  resetConflict();
+  try{
+    for(const k of new Set([...keys(),...rows.keys()])){
+      if(!active())return;
+      const item=entry(k),row=rows.get(k);
+      if(row&&item&&equal(row.data,item.data)){
+        if(item.dirty||item.base!==row.updated_at)localStorage.setItem(prefix+k,JSON.stringify({data:item.data,base:row.updated_at,dirty:false}));
+        continue;
+      }
+      if(k==='mavie-cooking-v1'&&$('cook-dialog').open&&!item?.dirty)continue;
+      if(item?.dirty){
+        if((row?.updated_at??null)!==item.base){conflict(k,row);continue}
+        if(mode!=='download'&&(!onlyKey||k===onlyKey)){await push(k,item);sent++}
+      }else if(row&&mode!=='upload'){
+        localStorage.setItem(prefix+k,JSON.stringify({data:row.data,base:row.updated_at,dirty:false}));
+        changed.push(k);
+      }
+    }
+  }finally{if(active())refreshView(changed)}
+  if(!active())return;
+  retry=3000;
+  if(blocked){status('Conflit à résoudre dans les réglages.','error',true);return}
+  if(keys().some(k=>entry(k)?.dirty)){status('Modifications locales en attente.');return}
+  syncError=false;
+  localStorage.setItem(lastKey,String(Date.now()));
+  const msg=mode==='upload'?(sent?'Sauvegarde vérifiée.':'Déjà sauvegardé.')
+    :mode==='download'?(changed.length?'Données récupérées.':'Aucune nouvelle donnée à récupérer.')
+    :'Synchronisé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  status(msg,'ok',mode!=='auto');
+}
+function schedule(delay=0){
+  clearTimeout(timer);
+  if(!automatic()||!active())return;
+  if(navigator.onLine===false){status('Hors ligne · reprise à la reconnexion.');return}
+  timer=setTimeout(()=>{if(automatic())return run(()=>sync('auto'))},delay);
+}
+function lock(fn){return navigator.locks?navigator.locks.request('mavie-cloud',fn):fn()}
+async function run(fn){
+  if(busy){again=true;return}
+  busy=true;updateUI();
+  try{await lock(fn)}
+  catch(e){
+    if(!active())return;
+    if(e instanceof TypeError||e.name==='AbortError'||e.code>=500||e.code===429){
+      status('Connexion indisponible. Données locales conservées.','error',retry===3000);
+      if(uid&&automatic()){schedule(retry);retry=Math.min(120000,retry*2)}
+    }else if(uid&&e.expired){
+      authStore.removeItem(authKey);
+      location.reload();
+    }else status(e instanceof SyntaxError?'Données illisibles.':e.message,'error',true);
+  }finally{
+    busy=false;updateUI();
+    if(again){again=false;schedule(900)}
+  }
+}
+$('cloud-login').addEventListener('submit',e=>{
+  e.preventDefault();
+  const email=$('cloud-email').value.trim(),password=$('cloud-password').value;
+  const remember=$('cloud-remember').checked;
+  $('cloud-password').value='';
+  return run(async()=>{
+    status('Connexion…');
+    const r=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
+    const session=credentials(r,crypto.randomUUID());
+    if(!active())return;
+    (remember?localStorage:sessionStorage).setItem(authKey,JSON.stringify(session));
+    location.reload();
+  });
+});
+$('cloud-logout').addEventListener('click',()=>{
+  if(!uid||!active())return;
+  const current=auth();
+  document.body.hidden=true;
+  clearTimeout(timer);
+  authStore.removeItem(authKey);
+  fetch(URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+current.access},
+    keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
+  location.reload();
+});
+$('cloud-auto').addEventListener('change',()=>{
+  if(!uid||!active())return;
+  const enabled=$('cloud-auto').checked;
+  if(enabled&&!confirm('Synchroniser automatiquement les données de ce profil avec Supabase ?')){updateUI();return}
+  localStorage.setItem(autoKey,enabled?'1':'0');
+  status(enabled?'Synchronisation en attente…':'Synchronisation automatique désactivée.');
+  schedule();
+});
+$('cloud-upload').addEventListener('click',()=>confirm('Sauvegarder ce profil dans le cloud ?')&&run(()=>sync('upload')));
+$('cloud-download').addEventListener('click',()=>run(()=>sync('download')));
+for(const choice of ['local','cloud']){
+  $('use-'+choice).addEventListener('click',()=>{
+    if(!blocked||!active()||busy)return;
+    const {k,row,local}=blocked;
+    if(!equal(local,entry(k))){run(()=>sync('download'));return}
+    if(!confirm(choice==='cloud'?'Remplacer cette donnée locale par la copie cloud ?':'Remplacer cette donnée cloud par la copie locale ?'))return;
+    if(choice==='cloud'){
+      if(row)localStorage.setItem(prefix+k,JSON.stringify({data:row.data,base:row.updated_at,dirty:false}));
+      else localStorage.removeItem(prefix+k);
+      resetConflict();location.reload();
+    }else{
+      localStorage.setItem(prefix+k,JSON.stringify({...local,base:row?.updated_at??null}));
+      resetConflict();run(()=>sync('upload',k));
+    }
+  });
+}
+$('cloud-export').addEventListener('click',()=>run(async()=>{const content=JSON.stringify({version:1,exportedAt:new Date().toISOString(),data:snapshot()},null,2);const blob=new Blob([content],{type:'application/json'}),url=window.URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ma-vie-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>window.URL.revokeObjectURL(url),1000);status('Sauvegarde complète préparée. À conserver en privé.','success')}));
+function resume(){
+  if(!active()){document.body.hidden=true;location.reload();return}
+  dashboardSync();
+  if(!document.hidden)schedule(400);
+}
+window.addEventListener('online',resume);
+window.addEventListener('offline',()=>{dashboardSync();if(automatic())status('Hors ligne · reprise à la reconnexion.')});
+document.addEventListener('visibilitychange',resume);
+window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
+window.addEventListener('storage',e=>{
+  if(!active()){document.body.hidden=true;location.reload();return}
+  dashboardSync();
+  if(uid&&e.key===autoKey){updateUI();schedule()}
+  if(uid&&e.key?.startsWith(prefix)&&validKey(e.key.slice(prefix.length)))refreshView([e.key.slice(prefix.length)]);
+});
+$('cook-dialog').addEventListener('close',()=>schedule(500));
+dashboardSync();
+updateUI();
+if(uid){
+  status(automatic()?'Synchronisation en attente…':'Compte connecté · synchronisation manuelle.');
+  schedule(400);
+}
+})();

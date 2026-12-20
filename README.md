@@ -12,7 +12,7 @@
 
 Ma Vie privilégie les interactions rapides, une interface apaisante et la maîtrise des données. Sa direction artistique **Liquid Graphite** associe des surfaces sombres, des effets de verre, des accents aqua, une typographie système et des icônes de style Lucide.
 
-## Fonctionnalités disponibles — V2.9.1
+## Fonctionnalités disponibles — V3.0
 
 | Espace | Fonctionnalités |
 | --- | --- |
@@ -20,9 +20,25 @@ Ma Vie privilégie les interactions rapides, une interface apaisante et la maît
 | À table | Catalogue de recettes, filtres, favoris, portions ajustables, menus et liste de courses |
 | Cuisine | Étapes guidées, minuteur et reprise locale d’une recette |
 | Progression | Historique, calendrier et visualisations par période |
-| Réglages | Préférences, export CSV et import de l’historique |
+| Réglages | Prénom, préférences, connexion, synchronisation, historique CSV et export JSON |
 
-La PWA peut être installée sur l’écran d’accueil et conserve les données principalement dans le stockage local du navigateur. Les ressources déjà mises en cache peuvent rester disponibles hors ligne ; les images externes et les mises à jour nécessitent une connexion.
+## Stockage et synchronisation
+
+Ma Vie fonctionne sans compte. Après une première ouverture en ligne, le navigateur peut charger l’application et les recettes depuis son cache. Les modifications restent sur cet appareil jusqu’à leur envoi.
+
+- **Mode local** — l’historique existant reste accessible après déconnexion. Il ne rejoint aucun compte automatiquement.
+- **Compte Supabase** — utiliser les identifiants d’un utilisateur de l’application. Chaque compte possède son propre espace local. Cocher « Rester connecté » uniquement sur un appareil personnel.
+- **Mode manuel** — récupérer la copie distante avant de modifier des données sur un nouvel appareil. Les boutons de sauvegarde et de récupération restent disponibles.
+- **Mode automatique** — activer l’option pour chaque compte dans chaque navigateur. L’application synchronise les changements après une saisie, à l’ouverture, au retour au premier plan et à la reconnexion. Si elle est fermée, la reprise attend sa réouverture. Les changements sur un autre appareil ne sont pas diffusés en temps réel.
+- **Suivi** — le nuage sur Aujourd’hui indique la dernière synchronisation de ce profil sur cet appareil et ouvre les réglages. En cas de conflit, exporter avant de choisir la version d’une journée ou d’un bloc entier.
+
+### Restaurer un historique CSV
+
+1. Dans le profil de destination, récupérer les données du cloud si le compte a déjà servi. Exporter une sauvegarde et vérifier les dates existantes.
+2. Dans Réglages → Mes données, coller le texte du CSV séparé par des points-virgules, puis toucher Importer. **Les dates identiques sont remplacées.** Les journées absentes du fichier restent inchangées.
+3. Vérifier le nombre de jours et ouvrir Progression. Sauvegarder manuellement ou activer la synchronisation automatique, puis vérifier la récupération sur un autre navigateur.
+
+Le CSV couvre les journées. Le fichier JSON contient aussi les réglages, les repas et la session de cuisine du profil actif. Le champ d’import accepte uniquement le CSV.
 
 ## Architecture
 
@@ -33,7 +49,7 @@ flowchart TD
     D["Ma Vie Food — tâche planifiée"] --> E["GitHub · recettes.json"]
     E --> F["GitHub Pages"]
     F --> A
-    B -. "V3.0 en développement" .-> G["API Supabase"]
+    B <-->|Compte facultatif| G["API Supabase"]
     G --> H["Auth · PostgreSQL · RLS"]
     G -. "V3.1 prévue" .-> I["Web Push"]
     I -.-> A
@@ -48,16 +64,14 @@ flowchart TD
 | Git / GitHub | Gestion de versions et collaboration |
 | GitHub Pages | Hébergement du front-end |
 | JSON | Catalogue de recettes structuré |
-| Supabase / PostgreSQL | Authentification et stockage distant (bêta) |
-| Web Push | Notifications distantes (à finaliser) |
+| Supabase / PostgreSQL | Authentification et stockage distant |
+| Web Push | Notifications distantes envisagées, inactives en V3.0 |
 
 ## Ma Vie Food
 
-Une automatisation ChatGPT est programmée chaque dimanche à 9 h (Europe/Paris) pour préparer sept recettes et mettre à jour uniquement `recettes.json` via le connecteur GitHub. Le front-end récupère le catalogue indépendamment des données personnelles.
+Le catalogue public `recettes.json` est indépendant des profils. Le scénario hebdomadaire prévu le dimanche à 9 h (heure de Paris) prépare sept recettes. Vérifier la publication dans GitHub avant de considérer une édition comme disponible. Conserver des identifiants stables pour les plats inchangés. Sans licence de réutilisation explicite et lien vers la licence, omettre les champs d’image. Une illustration de remplacement est prévue.
 
-Le workflow prévoit la lecture du fichier actuel, la génération, la validation de la structure et des identifiants, le commit et la vérification du résultat. Les images sont facultatives et doivent disposer de sources et droits de réutilisation vérifiables.
-
-L’automatisation est configurée et active ; sa première exécution est prévue le 20 décembre 2026. Son fonctionnement réel de bout en bout reste à confirmer.
+Les messages dans l’application signalent les nouveautés du catalogue et les actions sur les favoris. Les notifications système ne sont pas activées.
 
 ## Installation
 
@@ -86,6 +100,8 @@ Ouvrir http://localhost:8000. Arrêter le serveur avec Ctrl+C. Le stockage de lo
 ```text
 index.html             Interface, styles et logique applicative
 recettes.json          Catalogue éditorial
+cloud.js               Authentification et synchronisation Supabase
+tests/                 Tests Node.js avec données fictives
 sw.js                  Service Worker
 manifest.webmanifest   Configuration PWA
 apple-touch-icon.png   Icône iOS
@@ -94,40 +110,16 @@ icon-512.png           Icône PWA
 README.md              Documentation
 ```
 
-Les branches de développement ajoutent des modules séparés : `cloud.js`, `notifications.js` et leurs guides de test.
+## Vérification et maintenance
 
-## Roadmap — Now / Next / Later
+Avec Node.js récent, lancer `node --test tests/*.cjs` depuis la racine. Les tests simulent Supabase. Vérifier également sur appareil la reprise hors ligne, l’isolation des comptes et la restauration. Le [guide Mac](REPRISE-MAC.md) décrit les essais de la [PR V3.0](https://github.com/Jo-wtl/ma-vie/pull/10).
 
-| Version | État | Périmètre |
-| --- | --- | --- |
-| V2.9.1 Liquid Graphite | Production | Expérience locale et cuisine guidée |
-| V3.0 Cloud Sync | [PR #10 — brouillon](https://github.com/Jo-wtl/ma-vie/pull/10) | Authentification, sauvegarde manuelle, récupération, export complet |
-| V3.1 Smart Notifications | [PR #11 — brouillon](https://github.com/Jo-wtl/ma-vie/pull/11) | Préférences, autorisation et prototype client de notifications |
-| V3.2 Quality of Life | Envisagée | Accessibilité, performance, refactoring et tests |
-| Friends & Family | Exploration | Comptes sur invitation et personnalisation, après validation de l’isolation |
-
-### Critères avant publication
-
-- V3.0 : tester la connexion réelle, l’isolation de comptes, les sauvegardes et restaurations fictives, les erreurs réseau et la migration. Finaliser la synchronisation des modifications et la séparation du stockage local par compte. La bêta actuelle refuse les conflits et ne réalise pas de synchronisation automatique.
-- V3.1 : implémenter l’abonnement Web Push, le serveur d’envoi, la planification et le déclenchement après publication des recettes. Tester sur une PWA iOS installée. Les notifications automatiques ne sont pas actives.
-- Préserver les données existantes et valider sur appareil réel avant toute fusion.
+Le code publié provient de `main`. Pour une modification du cache, mettre à jour la version dans `sw.js` et vérifier la liste des ressources. La [V3.1](https://github.com/Jo-wtl/ma-vie/pull/11) concerne le prototype de notifications.
 
 ## Confidentialité et sécurité
 
-Le dépôt est public : ne jamais y enregistrer de données personnelles, exports, mots de passe, jetons ou clés privées. Les données privées restent distinctes du catalogue éditorial. La V3.0 utilise une clé publique cliente et des politiques Row Level Security (RLS) ; leur validation en conditions réelles reste nécessaire. Le stockage local ne constitue pas un coffre-fort chiffré et les appareils partagés nécessitent des précautions supplémentaires.
+Le dépôt est public. Garder les exports, les données personnelles, les mots de passe et les clés secrètes hors du dépôt et des tickets. Le client utilise une clé publiable. Dans Supabase, maintenir la sécurité par ligne (RLS) sur `daily_logs`, `user_settings`, `meal_state` et `cooking_sessions`. Vérifier que les lectures et écritures sont réservées au propriétaire identifié par `auth.uid()`.
 
-Ma Vie est un outil d’organisation personnelle, pas un dispositif médical. Les rappels ne garantissent pas la réalisation d’une action ni la réception d’une notification.
+La déconnexion conserve les copies locales sur l’appareil. Les profils sont séparés dans le navigateur, sans chiffrement local par l’application. Éviter les appareils partagés. Conserver les sauvegardes dans un emplacement privé avant de supprimer l’application ou d’effacer les données du navigateur.
 
-## Maintenance
-
-- `main` : version de production.
-- `feature/v30-cloud-sync` : développement cloud.
-- `feature/v31-notifications` : développement notifications, basé sur la V3.0.
-
-Privilégier les pull requests, les tests et les petits changements vérifiables. Utiliser les Issues pour les bugs, les frictions UX et les améliorations. Éviter les informations privées dans les tickets publics.
-
-L’amélioration continue repose sur l’usage réel du produit : utiliser, observer, prioriser, améliorer.
-
----
-
-Documentation mise à jour le 15 décembre 2026.
+Ma Vie est un outil d’organisation personnelle. Les rappels ne garantissent pas la réalisation d’une action ni la réception d’une notification.

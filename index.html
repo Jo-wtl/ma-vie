@@ -59,8 +59,12 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
       <a class="round" href="#reglages" aria-label="Réglages" data-i="menu"></a>
     </div>
   </header>
+  <a id="sync-link" href="#reglages" hidden>
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19a5 5 0 0 1-1-9.9A7 7 0 0 1 18.6 8a5.5 5.5 0 0 1-.1 11Z"/></svg>
+    <span id="sync-summary" role="status"></span>
+  </a>
   <div class="hero">
-    <h1>Hello José.</h1>
+    <h1 id="greeting">Hello.</h1>
   </div>
   <div class="sec"><b>Hydratation</b><span id="wgoal"></span></div>
   <div class="card water">
@@ -119,6 +123,37 @@ textarea{width:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,san
   <div class="sec"><b>Rappel du matin</b></div>
   <div class="card"><div class="mute" style="font-size:14px">L'app Rappels de l'iPhone s'en charge, à régler une fois :</div>
     <ol><li>Ouvre <b>Rappels</b>, crée « Citron + médicament ».</li><li>Touche ⓘ, active <b>Date</b> et <b>Heure</b> : 8 h 10.</li><li><b>Répéter</b> : tous les jours.</li></ol></div>
+  <div class="sec"><b>Synchronisation privée</b><span>V3.0</span></div>
+  <div class="card cloud-panel">
+    <form id="cloud-login" method="post">
+      <p class="mute">Chaque compte a son propre espace. Les données du mode local restent sur cet appareil.</p>
+      <label for="cloud-email">E-mail</label>
+      <input id="cloud-email" type="email" autocomplete="username" required>
+      <label for="cloud-password">Mot de passe</label>
+      <input id="cloud-password" type="password" autocomplete="current-password" required>
+      <label class="cloud-option"><input id="cloud-remember" type="checkbox">Rester connecté sur cet appareil personnel</label>
+      <button class="btn" type="submit">Se connecter</button>
+    </form>
+    <div id="cloud-controls" hidden>
+      <p id="cloud-user"></p>
+      <form id="profile-form">
+        <label for="profile-name">Prénom</label>
+        <div class="profile-row"><input id="profile-name" type="text" autocomplete="given-name" maxlength="40" placeholder="Ton prénom"><button class="btn ghost">Enregistrer</button></div>
+      </form>
+      <label class="cloud-option"><input type="checkbox" id="cloud-auto">Synchronisation automatique</label>
+      <p class="mute">Envoie et récupère les changements de ce compte à l’ouverture et au retour en ligne.</p>
+      <button class="btn" id="cloud-upload">Sauvegarder vers le cloud</button>
+      <button class="btn ghost" id="cloud-download">Récupérer les données du cloud</button>
+      <button class="btn ghost" id="cloud-logout">Déconnexion</button>
+    </div>
+    <button class="btn ghost" id="cloud-export">Exporter une sauvegarde complète</button>
+    <p class="mute" id="cloud-status" role="status">Mode local.</p>
+    <div id="cloud-conflict" hidden>
+      <p id="conflict-label"></p>
+      <button class="btn ghost" id="use-local">Garder ma version locale</button>
+      <button class="btn ghost" id="use-cloud">Garder la version cloud</button>
+    </div>
+  </div>
   <div class="sec"><b>Mes données</b><span id="where"></span></div>
   <div class="card">
     <button class="btn" id="csv">Copier l'historique</button> <span class="mute" id="csvok" style="font-size:13px"></span>
@@ -149,7 +184,22 @@ nav a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--
 nav a[aria-current=page]{color:var(--ink);font-weight:700}
 .fab{width:72px;height:72px;justify-self:center;margin-top:-40px;border-radius:50%;border:6px solid var(--bg);background:var(--lime);display:grid;place-items:center;transition:transform .15s}
 .fab:active{transform:scale(.92)}
+#recipe-toast{position:fixed;z-index:20;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border:1px solid #ffffff38;border-radius:22px;background:#232526f5;color:#fff;box-shadow:0 8px 26px #0005;font-size:15px;line-height:1.3;font-weight:600}
+#recipe-toast[hidden],#recipe-toast button[hidden]{display:none}
+#recipe-toast[data-kind="error"]{border-color:#ffab98}
+#recipe-toast[data-kind="success"]::before{content:"✓";color:#88e3da;font-size:20px}
+#recipe-toast[data-kind="error"]::before{content:"!";color:#ffab98;font-size:20px;font-weight:800}
+#recipe-toast span{flex:1}
+#recipe-toast button{min-width:44px;min-height:44px;border:0;border-radius:16px;background:none;color:inherit;padding:0;font:inherit;cursor:pointer}
+#recipe-toast #recipe-view{background:#88e3da;color:#152523;padding:0 14px}
+#recipe-toast #recipe-dismiss{font-size:23px}
+@media(prefers-reduced-motion:no-preference){#recipe-toast{animation:recipe-in .22s ease-out}@keyframes recipe-in{from{opacity:0;transform:translate(-50%,-10px)}}}
 </style>
+<aside hidden id="recipe-toast" aria-label="Notifications">
+  <span id="recipe-message" role="status" aria-atomic="true"></span>
+  <button type="button" id="recipe-view">Voir</button>
+  <button type="button" id="recipe-dismiss" aria-label="Fermer la notification">×</button>
+</aside>
 <nav aria-label="Navigation"><div>
   <a href="#aujourdhui" data-i="droplet" data-l="Aujourd'hui"></a>
   
@@ -165,6 +215,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 body{isolation:isolate;--ink:#faf8ff;--mute:#c5c2d0;--dim:#b3afc3;--line:#ffffff26;--card:#ffffff0b;--card2:#ffffff16;--lime:#d8efac}
 #v-aujourdhui .brand{font-size:21px;font-weight:800;letter-spacing:-1px}
 #v-aujourdhui .date{font-size:12px;color:var(--mute);margin-top:4px}
+#sync-link:not([hidden]){display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:36px;font-size:12px;color:var(--mute);text-decoration:none;font-variant-numeric:tabular-nums}
+#sync-link svg{flex:none;color:#80deda}
+#sync-link[data-state="attention"] svg{color:#ffce85}
+#sync-link:not([hidden])+.hero{margin-top:6px}
 #v-aujourdhui .hero{margin:24px 0 18px}
 #v-aujourdhui h1{font-size:clamp(35px,10vw,46px);letter-spacing:-2px;line-height:1.04;font-weight:500;color:var(--ink);margin:0}
 #v-aujourdhui .hero p{font-size:14px;color:var(--mute);margin:12px 0 0}
@@ -382,7 +436,18 @@ nav a:active{scale:.95}
 #cook-dialog .cook-progress{margin-top:-4px}
 #cook-dialog #cook-title{outline:none}
 @media(prefers-reduced-motion:reduce){#cook-dialog .cook-topbar-btn:active{transform:none}}
+.cloud-panel{display:grid;gap:12px}.cloud-panel form,.cloud-panel #cloud-controls{display:grid;gap:10px}.cloud-panel [hidden]{display:none!important}.cloud-panel input{width:100%;min-height:44px;background:#202020;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:16px}.cloud-panel .btn{width:100%}.cloud-panel p{margin:0;overflow-wrap:anywhere}
+.cloud-panel .cloud-option,.profile-row{display:flex;gap:12px;align-items:center;min-height:44px}
+.cloud-panel .cloud-option input{width:21px;min-height:21px;height:21px;flex:none;accent-color:#88e3da}
+.cloud-panel .profile-row input{min-width:0;flex:1}
+.cloud-panel .profile-row button{width:auto}
+#cloud-user,#greeting{overflow-wrap:anywhere}
+#cloud-conflict{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+#cloud-conflict p{color:#ffb5a1}
+#cloud-status[data-state=ok]{color:#88e3da}
+#cloud-status[data-state=error]{color:#ffb5a1}
 </style>
+<script src="cloud.js?v=6"></script>
 <script>
 {
 /* Icônes Lucide (licence ISC) */
@@ -407,18 +472,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cap=s=>s.replace(/^./,c=>c.toUpperCase());
 
 let days={},settings={type:'settings',goal:1500,off:{}},today=key(new Date()),ready=false;
-let store=null,uid=null;const queues={};
+const account=window.maVieAccount;
 const day=k=>days[k]||{type:'day',date:k,lemon:false,medication:false,waterMl:0,cooked:false,restaurant:false};
 const active=()=>H.filter(h=>!settings.off[h.k]);
 const daily=()=>active().filter(h=>!h.weekly);
 
 function save(k,obj){
-  if(store){const q=queues[k]||Promise.resolve();queues[k]=q.then(()=>store.doc('data/users/'+uid+'/'+k).set(obj)).catch(()=>{$('where').textContent='échec de sauvegarde'})}
-  else{try{localStorage.setItem('mavie:'+k,JSON.stringify(obj))}catch(e){$('where').textContent='échec de sauvegarde'}}
+  try{account.write('mavie:'+k,obj);return true}
+  catch{$('where').textContent='échec de sauvegarde';window.maVieToast?.('Écriture locale impossible.','error');return false}
 }
-function setDay(p){if(!ready)return;const d=Object.assign({},day(today),p);days[today]=d;save('d'+today,d);render()}
-window.maVieMarkCooked=()=>{if(!ready)return false;today=key(new Date());setDay({cooked:true});return true};
-function setSettings(p){if(!ready)return;settings=Object.assign({},settings,p);save('settings',settings);render()}
+function setDay(p){if(!ready)return false;const d=Object.assign({},day(today),p);if(!save('d'+today,d))return false;days[today]=d;render();return true}
+window.maVieMarkCooked=()=>{if(!ready)return false;today=key(new Date());return setDay({cooked:true})};
+function setSettings(p){if(!ready)return;const next={...settings,...p};if(save('settings',next)){settings=next;render()}}
 const last=n=>{const a=[];for(let i=n-1;i>=0;i--)a.push(key(addDays(new Date(),-i)));return a};
 const done=(d,k)=>!!d&&(k==='water'?d.waterMl>=settings.goal:!!d[k]);
 function weekCount(k){const now=new Date();const mon=addDays(now,-((now.getDay()+6)%7));let n=0;for(let i=0;i<7;i++)if(done(days[key(addDays(mon,i))],k))n++;return n}
@@ -469,6 +534,9 @@ $('cal').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if
 
 /* Réglages */
 function renderSet(){
+  const name=settings.firstName||'';
+  $('greeting').textContent=name?'Hello '+name+'.':'Hello.';
+  if(document.activeElement!==$('profile-name')&&!$('profile-name').dataset.editing)$('profile-name').value=settings.firstName||'';
   $('gval').textContent=L(settings.goal);
   $('toggles').innerHTML=H.map(h=>`<div class="set"><span style="display:flex;align-items:center;gap:10px">${ic(h.i,20,h.c)}${h.t}</span><button class="sw" role="switch" data-t="${h.k}" aria-checked="${!settings.off[h.k]}" aria-label="Afficher ${h.t}"></button></div>`).join('');
 }
@@ -503,29 +571,33 @@ $('impgo').addEventListener('click',()=>{if(!ready)return;
   const lines=$('imp').value.trim().split(/\r?\n/).filter(Boolean);let n=0;
   for(const l of lines){const c=l.split(';');if(!/^\d{4}-\d{2}-\d{2}$/.test(c[0]))continue;
     const d={type:'day',date:c[0],lemon:c[1]==='1',medication:c[2]==='1',medicationTime:/^\d{2}:\d{2}$/.test(c[3]||'')?c[3]:null,waterMl:Math.max(0,parseInt(c[4])||0),cooked:c[5]==='1',restaurant:c[6]==='1',energy:['low','medium','good'].includes(c[7])?c[7]:null};
-    days[d.date]=d;save('d'+d.date,d);n++}
+    if(save('d'+d.date,d)){days[d.date]=d;n++}}
   $('impok').textContent=n?n+' jour(s) importé(s).':'Aucune ligne reconnue.';if(n){$('imp').value='';render()}
 });
 setInterval(()=>{const t=key(new Date());if(t!==today){today=t;render()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){today=key(new Date());render()}});
 
-/* Données : compte Claude si la page tourne sur Claude, sinon sur cet appareil */
-function loadLocal(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith('mavie:'))continue;const v=JSON.parse(localStorage.getItem(k));
-  if(v.type==='settings')settings=Object.assign(settings,v);else if(v.type==='day')days[v.date]=v}}catch(e){}}
-function local(){store=null;loadLocal();ready=true;render();$('where').textContent='sur cet appareil'}
-route();render();
-if(window.claude&&claude.use){
-  let fin=false;const tm=setTimeout(()=>{if(!fin){fin=true;local()}},10000);
-  (async()=>{try{const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)throw 0;uid=await user.id();
-    db.collection('data/users/'+uid).onSnapshot(snap=>{fin=true;clearTimeout(tm);store=db;const nd={};
-      for(const s of snap.docs){const v=s.data();if(!v)continue;if(v.type==='settings')settings=Object.assign({type:'settings',goal:1500,off:{}},v);else if(v.type==='day'&&v.date)nd[v.date]=v}
-      days=nd;ready=true;render();$('where').textContent='dans ton compte Claude'},()=>{if(!fin){fin=true;clearTimeout(tm);local()}});
-  }catch(e){if(!fin){fin=true;clearTimeout(tm);local()}}})();
-}else{
-  local();
-  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function loadProfile(){
+  days={};settings={type:'settings',goal:1500,off:{}};
+  for(const [k,v] of Object.entries(account.snapshot())){
+    if(k==='mavie:settings')settings={...settings,...v};
+    else if(k.startsWith('mavie:d'))days[k.slice(7)]=v;
+  }
+  ready=true;
+  $('where').textContent=account.connected?'profil connecté':'sur cet appareil';
+  render();
 }
+$('profile-name').addEventListener('input',()=>{$('profile-name').dataset.editing='1'});
+$('profile-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!account.connected)return;
+  const next={...settings,firstName:$('profile-name').value.trim().slice(0,40)};
+  if(save('settings',next)){delete $('profile-name').dataset.editing;settings=next;render();window.maVieToast?.('Prénom enregistré sur cet appareil','success')}
+});
+addEventListener('mavie-refresh',loadProfile);
+route();loadProfile();
+try{navigator.storage?.persist?.().catch(()=>{})}catch{}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
 <script>
@@ -534,11 +606,17 @@ if(window.claude&&claude.use){
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let state={favorites:{},selected:{},checked:{}}, catalog=[],filter='Toutes',picked=null; const opened=new Set();
-try{const v=JSON.parse(localStorage.getItem('mavie-meals-v1')||'null');if(v&&v.favorites&&v.selected&&v.checked)state=v}catch{}
+try{const v=window.maVieAccount.read('mavie-meals-v1');if(v&&v.favorites&&v.selected&&v.checked)state=v}catch{}
 state.portions=state.portions||{};state.prepChecked=state.prepChecked||{};
 const portions=r=>Math.min(8,Math.max(1,Number(state.portions[r.id])||r.servings||1));
 const amount=(r,i)=>Math.round(i.quantity*portions(r)/(r.servings||1)*1000)/1000;
-function save(){try{localStorage.setItem('mavie-meals-v1',JSON.stringify(state))}catch{$('meal-status').textContent='Sauvegarde locale indisponible.'}}
+function save(){
+  try{window.maVieAccount.write('mavie-meals-v1',state);return true}
+  catch{
+    $('meal-status').textContent='Sauvegarde locale indisponible.';
+    return false;
+  }
+}
 const all=()=>[...new Map([...Object.values(state.favorites),...Object.values(state.selected),...catalog].map(r=>[r.id,r])).values()];
 function mealPhoto(r){const url=typeof r.image==='string'&&/^https:\/\//.test(r.image)?r.image:'';return '<div class="meal-photo">'+(url?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(url)+'" alt="'+esc('Photo illustrative : '+r.title)+'">':'')+'<span class="photo-fallback">'+window.maVieIcon('utensils',22)+' Illustration à venir</span></div>'}
 $('meal-list').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.hidden=true},true);
@@ -556,22 +634,116 @@ $('meal-shopping').innerHTML=rows.map(([k,i])=>'<label class="shopping-row"><inp
 }
 $('meal-filter').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;picked=null;render()});
 $('meal-list').addEventListener('change',e=>{const b=e.target;if(!b.matches('[data-prep]'))return;const id=b.dataset.prep;state.prepChecked[id]=state.prepChecked[id]||{};state.prepChecked[id][b.dataset.index]=b.checked;save()});
-$('meal-list').addEventListener('click',e=>{const p=e.target.closest('[data-portion]');if(p){const r=all().find(r=>r.id===p.dataset.id);if(!r)return;state.portions[r.id]=Math.max(1,Math.min(8,portions(r)+Number(p.dataset.portion)));delete state.prepChecked[r.id];save();render();return}const b=e.target.closest('[data-meal]');if(!b)return;const r=all().find(r=>r.id===b.dataset.meal);if(!r)return;const target=b.dataset.action==='select'?state.selected:state.favorites;if(target[r.id])delete target[r.id];else target[r.id]=r;save();render()});
+$('meal-list').addEventListener('click',e=>{const p=e.target.closest('[data-portion]');if(p){const r=all().find(r=>r.id===p.dataset.id);if(!r)return;state.portions[r.id]=Math.max(1,Math.min(8,portions(r)+Number(p.dataset.portion)));delete state.prepChecked[r.id];save();render();return}const b=e.target.closest('[data-meal]');if(!b)return;const r=all().find(r=>r.id===b.dataset.meal);if(!r)return;const target=b.dataset.action==='select'?state.selected:state.favorites;const previous=target[r.id];
+if(previous)delete target[r.id];else target[r.id]=r;
+if(!save()){
+  if(previous)target[r.id]=previous;else delete target[r.id];
+  notify('Modification non enregistrée sur cet appareil.','error');
+}else if(target===state.favorites){
+  notify(previous?'Recette retirée des favoris':'Recette ajoutée aux favoris');
+}
+render()});
 $('meal-shopping').addEventListener('change',e=>{const k=e.target.dataset.shop;if(!k)return;const i=shopping().find(x=>x[0]===k)?.[1];if(e.target.checked&&i)state.checked[k]=i.quantity;else delete state.checked[k];save()});
 $('meal-random').addEventListener('click',()=>{const pool=catalog.filter(r=>r.id!==picked);if(!pool.length)return;picked=pool[Math.floor(Math.random()*pool.length)].id;filter='Toutes';render();$('recipe-'+picked)?.scrollIntoView({block:'start'})});
 $('meal-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shopping().filter(([k,i])=>state.checked[k]!==i.quantity).map(([,i])=>label(i)).join('\n'));$('meal-copy-status').textContent='Liste copiée.'}catch{$('meal-copy-status').textContent='Copie indisponible.'}});
-async function refresh(){try{const response=await fetch('recettes.json');if(!response.ok)throw Error();const v=await response.json();if(!Array.isArray(v.recipes)||!v.recipes.every(r=>typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)))throw Error();catalog=v.recipes;for(const r of catalog){if(state.selected[r.id])state.selected[r.id]=r;if(state.favorites[r.id])state.favorites[r.id]=r}save();$('meal-status').textContent='';render()}catch{$('meal-status').textContent='Catalogue indisponible. Tes favoris et ton menu restent accessibles.';render()}}
+// Catalogue public : suivi local sans données de compte ni transfert cloud.
+const toast=$('recipe-toast'), seenKey='ma-vie-recipe-ids-v1';
+let lastSeen=null, toastTimer, refreshing=false;
+const toastQueue=[];
+let currentToast=null;
+function pauseToast(){clearTimeout(toastTimer)}
+function resumeToast(){
+  pauseToast();
+  if(currentToast&&!document.hidden&&!dlg.open&&!toast.contains(document.activeElement))
+    toastTimer=setTimeout(dismissToast,currentToast.kind==='success'?3500:8000);
+}
+function displayNextToast(){
+  if(currentToast||!toastQueue.length||document.hidden||dlg.open)return;
+  currentToast=toastQueue.shift();
+  toast.dataset.kind=currentToast.kind;
+  $('recipe-view').hidden=currentToast.kind!=='recipes';
+  toast.hidden=false;
+  $('recipe-message').textContent=currentToast.message;
+  resumeToast();
+}
+function dismissToast(){
+  pauseToast();
+  toast.hidden=true;
+  currentToast=null;
+  displayNextToast();
+}
+function notify(message,kind='success'){
+  const last=toastQueue.at(-1)||currentToast;
+  if(last?.message===message&&last.kind===kind)return;
+  toastQueue.push({message,kind});
+  displayNextToast();
+}
+window.maVieToast=notify;
+toast.addEventListener('focusin',pauseToast);
+toast.addEventListener('focusout',()=>queueMicrotask(resumeToast));
+toast.addEventListener('mouseenter',pauseToast);
+toast.addEventListener('mouseleave',resumeToast);
+$('recipe-dismiss').addEventListener('click',dismissToast);
+$('recipe-view').addEventListener('click',()=>{
+  dismissToast();
+  filter='Toutes';
+  render();
+  location.hash='table';
+  window.scrollTo(0,0);
+});
+function noticeRecipes(recipes){
+  if(document.hidden||dlg.open)return;
+  const ids=[...new Set(recipes.map(r=>r.id))];
+  if(!ids.length||ids.some(id=>!id.trim()))return;
+  let previous=lastSeen;
+  try{
+    const stored=JSON.parse(localStorage.getItem(seenKey));
+    if(Array.isArray(stored))previous=stored;
+  }catch{}
+  const known=new Set(previous);
+  const added=ids.filter(id=>!known.has(id)).length;
+  if(previous&&!added)return;
+  lastSeen=[...new Set([...known,...ids])];
+  try{localStorage.setItem(seenKey,JSON.stringify(lastSeen))}catch{}
+  if(!previous)return;
+  notify(added===1?'1 nouvelle recette disponible':added+' nouvelles recettes disponibles','recipes');
+}
+async function refresh(){
+  if(refreshing)return;
+  refreshing=true;
+  try{
+    const response=await fetch('recettes.json',{cache:'no-cache'});
+    if(!response.ok)throw Error();
+    const v=await response.json();
+    if(!Array.isArray(v.recipes)||!v.recipes.every(r=>typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)))throw Error();
+    const changed=JSON.stringify(catalog)!==JSON.stringify(v.recipes);
+    catalog=v.recipes;
+    $('meal-status').textContent='';
+    if(changed){
+      for(const r of catalog){
+        if(state.selected[r.id])state.selected[r.id]=r;
+        if(state.favorites[r.id])state.favorites[r.id]=r;
+      }
+      render();
+    }
+    noticeRecipes(catalog);
+  }catch{
+    $('meal-status').textContent='Catalogue indisponible. Tes favoris et ton menu restent accessibles.';
+    render();
+  }finally{refreshing=false}
+}
+
 
 const cookKey='mavie-cooking-v1',dlg=$('cook-dialog');let session=null,wake=null;
-try{const v=JSON.parse(localStorage.getItem(cookKey)||'null');if(v&&Array.isArray(v.recipe?.steps)&&v.recipe.steps.length&&Array.isArray(v.recipe.ingredients)&&Number.isInteger(v.step)&&v.step>=0&&v.step<=v.recipe.steps.length)session=v}catch{}
-function persistCook(){try{if(session)localStorage.setItem(cookKey,JSON.stringify(session));else localStorage.removeItem(cookKey)}catch{$('cook-status').textContent='Reprise locale indisponible.'}updateResume()}
+try{const v=window.maVieAccount.read(cookKey);if(v&&Array.isArray(v.recipe?.steps)&&v.recipe.steps.length&&Array.isArray(v.recipe.ingredients)&&Number.isInteger(v.step)&&v.step>=0&&v.step<=v.recipe.steps.length)session=v}catch{}
+function persistCook(){try{window.maVieAccount.write(cookKey,session)}catch{$('cook-status').textContent='Reprise locale indisponible.'}updateResume()}
 function updateResume(){$('cook-resume').hidden=!session;$('cook-resume').textContent=session?'Reprendre · '+session.recipe.title:'Reprendre la recette en cours'}
 async function keepAwake(){if(!dlg.open||document.hidden||wake||!navigator.wakeLock)return;try{const w=await navigator.wakeLock.request('screen');if(!dlg.open){await w.release();return}wake=w;w.addEventListener('release',()=>{if(wake===w)wake=null})}catch{}}
 function stopAwake(){if(wake){wake.release().catch(()=>{});wake=null}}
 function timerSeconds(){return session?.end?Math.max(0,Math.ceil((session.end-Date.now())/1000)):Math.max(0,session?.remaining??300)}
 function tickCook(){if(!session)return;const sec=timerSeconds();$('cook-clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');if(session.end&&sec===0){session.end=null;session.remaining=0;session.expired=true;persistCook();try{navigator.vibrate?.(200)}catch{}}$('cook-timer-status').textContent=session.expired?'Minuteur terminé.':'';$('cook-timer').textContent=session.end?'Pause':sec===0?'Redémarrer':'Démarrer';$('cook-minutes').disabled=!!session.end}
 function renderCook(){if(!session)return;const r=session.recipe,done=session.step===r.steps.length;$('cook-count').textContent=done?'Recette terminée':'Étape '+(session.step+1)+' sur '+r.steps.length;$('cook-recipe').textContent=r.title+' · '+session.portions+' pers.';$('cook-title').textContent=done?'Bon appétit !':'Étape '+(session.step+1);$('cook-instruction').textContent=done?'Il ne reste plus qu’à savourer.':r.steps[session.step];$('cook-progress').innerHTML=r.steps.map((_,i)=>'<i class="'+(i<=session.step?'on':'')+'"></i>').join('');$('cook-prev').disabled=session.step===0;$('cook-next').textContent=done?'Retour aux recettes':session.step===r.steps.length-1?'Terminer la recette':'Étape suivante';$('cook-done').hidden=!done;$('cook-done').disabled=!!session.marked;$('cook-timer-box').hidden=done&&!session.end;$('cook-ingredients').hidden=done;$('cook-list').innerHTML=r.ingredients.map(i=>'<li>'+esc(label({...i,quantity:Math.round(i.quantity*session.portions/(r.servings||1)*1000)/1000}))+'</li>').join('');$('cook-minutes').value=session.minutes||5;tickCook();dlg.scrollTop=0}
-function openCook(){if(!session)return;if(!dlg.open)dlg.showModal();renderCook();keepAwake()}
+function openCook(){if(!session)return;pauseToast();if(!dlg.open)dlg.showModal();renderCook();keepAwake()}
 function startCook(r){if(!r.steps.length)return;if(session&&session.recipe.id===r.id){openCook();return}if(session&&!confirm('Remplacer la recette en cours ? Son minuteur sera arrêté.'))return;session={recipe:r,portions:portions(r),step:0,minutes:5,remaining:300,end:null};persistCook();$('cook-status').textContent='';openCook()}
 function closeCook(){persistCook();dlg.close()}
 dlg.addEventListener('close',stopAwake);dlg.addEventListener('cancel',e=>{e.preventDefault();closeCook()});$('cook-close').addEventListener('click',closeCook);$('cook-resume').addEventListener('click',openCook);
@@ -583,7 +755,24 @@ $('cook-timer').addEventListener('click',()=>{if(!session)return;if(session.end)
 $('cook-reset').addEventListener('click',()=>{if(!session)return;session.end=null;session.remaining=(session.minutes||5)*60;session.expired=false;persistCook();tickCook()});
 $('meal-list').addEventListener('click',e=>{const b=e.target.closest('[data-cook]');if(!b)return;const r=all().find(r=>r.id===b.dataset.cook);if(r)startCook(r)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickCook();keepAwake()}});setInterval(tickCook,250);updateResume();
+addEventListener('mavie-refresh',e=>{
+  if(e.detail.includes('mavie-meals-v1')){
+    const next=window.maVieAccount.read('mavie-meals-v1');
+    if(next?.selected&&next.checked&&next.favorites){state=next;state.portions??={};state.prepChecked??={};render()}
+  }
+  if(e.detail.includes(cookKey)&&!dlg.open){
+    const next=window.maVieAccount.read(cookKey);
+    session=next?.recipe?.steps&&Number.isInteger(next.step)?next:null;
+    updateResume();
+  }
+});
 
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){pauseToast();return}
+  if(!dlg.open){displayNextToast();resumeToast();refresh()}
+});
+addEventListener('online',()=>{if(!document.hidden&&!dlg.open)refresh()});
+dlg.addEventListener('close',()=>{displayNextToast();resumeToast();noticeRecipes(catalog)});
 render();refresh();addEventListener('hashchange',()=>{if(location.hash==='#table')refresh()});
 }
 </script>
@@ -597,6 +786,7 @@ addEventListener('hashchange',()=>{restore();previous=Math.max(0,window.scrollY)
 document.getElementById('meal-go-shopping').addEventListener('click',()=>{const heading=document.getElementById('meal-shopping-heading');heading.focus({preventScroll:true});heading.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
 }
 </script>
+
 
 
 </body>

@@ -1,0 +1,179 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const code=fs.readFileSync(require.resolve('../cloud.js'),'utf8');
+const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+const day='mavie:d2026-01-01';
+const key='ma-vie.auth.v1';
+class Store extends Map{
+  get length(){return this.size}
+  key(i){return [...this.keys()][i]}
+  getItem(k){return this.get(k)??null}
+  setItem(k,v){this.set(k,v)}
+  removeItem(k){this.delete(k)}
+}
+function server(){
+  const rows=new Map(),calls=[];
+  async function fetch(url,options){
+    calls.push(options.method);
+    const {pathname,searchParams:q}=new URL(url);
+    const body=options.body&&JSON.parse(options.body);
+    const ok=value=>({ok:true,text:async()=>JSON.stringify(value)});
+    if(pathname.endsWith('/token')){
+      const id=body.email||body.refresh_token;
+      return ok({user:{id},access_token:id,refresh_token:id,expires_in:3600});
+    }
+    if(pathname.endsWith('/logout'))return ok({});
+    const id=options.headers.Authorization.slice(7);
+    const table=pathname.split('/').pop();
+    const prefix=id+'/'+table+'/';
+    if(options.method==='POST'){
+      assert.equal(body.user_id,id);
+      const k=prefix+(body.log_date||'');
+      assert.ok(!rows.has(k));
+      rows.set(k,{...body,updated_at:'2026-01-01T00:00:00Z'});
+      return ok([rows.get(k)]);
+    }
+    assert.equal(q.get('user_id'),'eq.'+id);
+    if(options.method==='PATCH'){
+      const k=prefix+(q.get('log_date')?.slice(3)||'');
+      const row=rows.get(k);
+      if(q.get('updated_at')!=='eq.'+row.updated_at)return ok([]);
+      Object.assign(row,body);
+      return ok([row]);
+    }
+    return ok([...rows].filter(([k])=>k.startsWith(prefix)).map(([,row])=>row));
+  }
+  return {rows,fetch,calls};
+}
+function device(db){
+  const localStorage=new Store(),sessionStorage=new Store();
+  function open(){
+    const nodes={},timers=new Map(),events={};
+    const $=id=>{
+      assert.ok(html.includes('id="'+id+'"'),id);
+      return nodes[id]??={value:'',elements:[],dataset:{},addEventListener(k,fn){this[k]=fn}};
+    };
+    const navigator={onLine:true};
+    const window={addEventListener:(k,fn)=>events[k]=fn,dispatchEvent(){},
+      URL:{createObjectURL(blob){window.exported=blob;return 'blob:test'}}};
+    vm.runInNewContext(code,{document:{body:{},getElementById:$,addEventListener(){},createElement:()=>({click(){}})},
+      navigator,window,localStorage,sessionStorage,fetch:db.fetch,crypto,Blob,AbortController,
+      location:{reload(){}},CustomEvent:class{},confirm:()=>true,TypeError,
+      setTimeout(fn,ms){timers.set(fn,ms);return fn},clearTimeout(fn){timers.delete(fn)}});
+    return {$,navigator,events,window,account:window.maVieAccount,
+      async tick(){
+        for(const [fn,ms] of [...timers])if(ms<15000){timers.delete(fn);await fn()}
+      },
+      async login(id,remember=false){
+        $('cloud-remember').checked=remember;
+        $('cloud-email').value=id;
+        await $('cloud-login').submit({preventDefault(){}});
+        return open();
+      },
+      auto(){ $('cloud-auto').checked=true;$('cloud-auto').change() }
+    };
+  }
+  return {open,localStorage,sessionStorage};
+}
+test('Isolation locale, session persistante facultative et export privé',async()=>{
+  const db=server(),d=device(db),guest=d.open();
+  guest.account.write(day,{waterMl:250});
+  const a=await guest.login('alice',true);
+  assert.equal(a.account.read(day),null);
+  a.account.write('mavie:settings',{firstName:'Alice'});
+  assert.equal(d.open().account.read('mavie:settings').firstName,'Alice');
+  await a.$('cloud-export').click();
+  const data=JSON.parse(await a.window.exported.text()).data;
+  assert.deepEqual(data,{'mavie:settings':{firstName:'Alice'}});
+  assert.equal(db.calls.length,1);
+  a.$('cloud-logout').click();
+  assert.throws(()=>a.account.write(day,{}));
+  assert.equal(d.open().account.read(day).waterMl,250);
+  const b=await d.open().login('bob');
+  assert.equal(d.localStorage.getItem(key),null);
+  assert.equal(b.account.read('mavie:settings'),null);
+  assert.equal(b.account.read(day),null);
+  d.sessionStorage.clear();
+  assert.equal(d.open().account.connected,false);
+});
+test('Sauvegarde manuelle, quatre tables et restauration sur un autre appareil',async()=>{
+  const db=server(),a=await device(db).open().login('alice');
+  const data={[day]:{waterMl:250},'mavie:settings':{firstName:'Alice'},'mavie-meals-v1':{favorites:{}},'mavie-cooking-v1':{step:2}};
+  for(const [k,v] of Object.entries(data))a.account.write(k,v);
+  await a.$('cloud-upload').click();
+  assert.equal(db.rows.size,4);
+  assert.match(a.$('cloud-status').textContent,/vérifiée/);
+  const b=await device(db).open().login('alice');
+  await b.$('cloud-download').click();
+  assert.deepEqual(JSON.parse(JSON.stringify(b.account.snapshot())),data);
+});
+test('Synchronisation, file hors ligne durable et conflit entre deux appareils',async()=>{
+  const db=server(),d=device(db);
+  let a=await d.open().login('alice',true);
+  a.auto();a.account.write(day,{waterMl:250});await a.tick();
+  const b=await device(db).open().login('alice');
+  b.auto();await b.tick();
+  assert.equal(b.account.read(day).waterMl,250);
+  a.navigator.onLine=false;
+  a.account.write(day,{waterMl:500});
+  await a.tick();
+  assert.equal([...db.rows.values()][0].data.waterMl,250);
+  a=d.open();a.events.online();await a.tick();
+  assert.equal([...db.rows.values()][0].data.waterMl,500);
+  b.account.write(day,{waterMl:750});await b.tick();
+  assert.equal(b.$('cloud-conflict').hidden,false);
+  assert.equal([...db.rows.values()][0].data.waterMl,500);
+  assert.equal(b.account.read(day).waterMl,750);
+  b.$('use-cloud').click();
+  assert.equal(b.account.read(day).waterMl,500);
+});
+test('Renouvellement de session et protection contre les réponses intercomptes',async()=>{
+  const db=server(),d=device(db);
+  const a=await d.open().login('alice',true);
+  const current=JSON.parse(d.localStorage.getItem(key));
+  d.localStorage.setItem(key,JSON.stringify({...current,expires:0}));
+  db.rows.set('alice/daily_logs/2026-01-01',{user_id:'bob',log_date:'2026-01-01',data:{waterMl:250},updated_at:'2026-01-01T00:00:00Z'});
+  await a.$('cloud-download').click();
+  assert.ok(JSON.parse(d.localStorage.getItem(key)).expires>Date.now());
+  assert.equal(a.account.read(day),null);
+  assert.match(a.$('cloud-status').textContent,/Format cloud/);
+});
+test('Une écriture concurrente entre lecture et PATCH ne peut pas être écrasée',async()=>{
+  const db=server(),d=device(db);
+  const a=await d.open().login('alice',true);
+  a.account.write(day,{waterMl:250});
+  await a.$('cloud-upload').click();
+  const original=db.fetch;
+  db.fetch=(url,options)=>{
+    if(options.method==='PATCH'){
+      const row=[...db.rows.values()][0];
+      row.updated_at='2026-01-01T00:05:00Z';
+      row.data={waterMl:750};
+    }
+    return original(url,options);
+  };
+  const b=d.open();
+  b.account.write(day,{waterMl:500});
+  await b.$('cloud-upload').click();
+  assert.equal([...db.rows.values()][0].data.waterMl,750);
+  assert.equal(b.account.read(day).waterMl,500);
+  assert.match(b.$('cloud-status').textContent,/non confirmée/);
+  await b.$('cloud-download').click();
+  assert.equal(b.$('cloud-conflict').hidden,false);
+});
+test('Dashboard : heure par profil et dernière réussite conservée hors ligne',async()=>{
+  const d=device(server()),guest=d.open();
+  assert.equal(guest.$('sync-link').hidden,true);
+  const a=await guest.login('alice',true);
+  a.auto();await a.tick();
+  const summary=a.$('sync-summary'),last=summary.textContent;
+  assert.match(last,/Dernière synchro à \d\d:\d\d/);
+  assert.equal(d.open().$('sync-summary').textContent,last);
+  a.navigator.onLine=false;a.events.offline();
+  a.account.write(day,{waterMl:500});
+  assert.equal(summary.textContent,'Hors ligne · '+last);
+  a.$('cloud-logout').click();
+  const b=await d.open().login('bob');
+  assert.equal(b.$('sync-summary').textContent,'Mode manuel');
+});
