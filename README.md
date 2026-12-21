@@ -24,7 +24,8 @@ Ma Vie privilégie les interactions rapides, une interface apaisante et la maît
 
 ### Suivre les repas et l’hydratation
 
-- Ajouter les portions préparées via **Stock +** ou en fin de recette. Utiliser **− 1** au moment du repas. Le stock se reporte d’une semaine à l’autre. Les corrections dans Stock + concernent la journée en cours.
+- Dans **J’ai cuisiné**, choisir le nombre de portions réellement préparées. Le chiffre 4 est un repère. Vérifier le total avant de valider. En fin de recette, ajuster la quantité et l’ajouter une seule fois depuis cet écran.
+- **J’ai mangé** retire une portion. Le stock se reporte d’une semaine à l’autre. Pour corriger une saisie du jour, ouvrir **J’ai cuisiné** et choisir l’action sous le formulaire.
 - Le compteur des repas plaisir repart le lundi. Le repère de 1 à 2 reste indicatif. Le graphique compare les portions consommées et les repas plaisir enregistrés.
 - La courbe relie les jours consécutifs avec une quantité d’eau positive. Les jours sans saisie restent vides et ne comptent pas dans la moyenne.
 - L’import accepte les anciens CSV à huit colonnes. Une ancienne journée de cuisine ne crée aucune portion. Un ancien repas au restaurant compte pour un repas plaisir. Les nouveaux exports ajoutent les quantités préparées, consommées et les repas plaisir.
@@ -115,12 +116,13 @@ manifest.webmanifest   Configuration PWA
 apple-touch-icon.png   Icône iOS
 icon-192.png           Icône PWA
 icon-512.png           Icône PWA
-README.md              Documentation
+docs/                  Guides de test et de reprise sur Mac
+README.md              Présentation et installation
 ```
 
 ## Vérification et maintenance
 
-Avec Node.js récent, lancer `node --test tests/*.cjs` depuis la racine. Les tests simulent Supabase. Vérifier également sur appareil la reprise hors ligne, l’isolation des comptes et la restauration. Le [guide Mac](REPRISE-MAC.md) décrit les essais de la [PR V3.0](https://github.com/Jo-wtl/ma-vie/pull/10).
+Avec Node.js récent, lancer `node --test tests/*.cjs` depuis la racine. Les tests simulent Supabase. Vérifier également sur appareil la reprise hors ligne, l’isolation des comptes et la restauration. Le [guide Mac](docs/REPRISE-MAC.md) décrit les essais de la [PR V3.0](https://github.com/Jo-wtl/ma-vie/pull/10).
 
 Le code publié provient de `main`. Pour une modification du cache, mettre à jour la version dans `sw.js` et vérifier la liste des ressources. La [V3.1](https://github.com/Jo-wtl/ma-vie/pull/11) concerne le prototype de notifications.
 

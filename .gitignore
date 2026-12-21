@@ -1,0 +1,14 @@
+# Fichiers locaux macOS et outils de développement
+.DS_Store
+._*
+node_modules/
+__pycache__/
+*.log
+
+# Configuration privée et exports personnels
+.env
+.env.*
+!.env.example
+*.csv
+ma-vie-*.json
+mavie-*.json
