@@ -49,10 +49,30 @@ function status(text,state='',toast=false){
   $('cloud-status').dataset.state=state;
   if(toast)notify(text,state==='ok'?'success':'error');
 }
+// Consentement indépendant du profil synchronisé. Un ancien réglage ne vaut pas accord.
+const consentKey=prefix+'ma-vie.medication.v1';
+function medicationEnabled(){
+  const choice=readJSON(localStorage,consentKey);
+  return choice?.version===1&&choice.enabled===true;
+}
+function setMedication(enabled){
+  if(!active()||busy)throw Error('Profil indisponible.');
+  localStorage.setItem(consentKey,JSON.stringify({version:1,enabled,changedAt:Date.now()}));
+  resetConflict();
+  schedule();
+}
+function withoutMedication(data){
+  if(!data)return data;
+  const copy={...data};
+  delete copy.medication;
+  delete copy.medicationTime;
+  return copy;
+}
 function read(k){
   if(!validKey(k))throw Error('Clé inconnue.');
   const value=entry(k);
-  return uid?value?.data??null:value;
+  const data=uid?value?.data??null:value;
+  return k.startsWith('mavie:d')&&!medicationEnabled()?withoutMedication(data):data;
 }
 function keys(){
   const result=[];
@@ -69,6 +89,13 @@ function snapshot(){
 }
 function write(k,value){
   if(!validKey(k)||!active())throw Error('Session modifiée.');
+  if(k.startsWith('mavie:d')&&!medicationEnabled()&&value){
+    value=withoutMedication(value);
+    const previous=uid?entry(k)?.data:entry(k);
+    for(const field of ['medication','medicationTime']){
+      if(Object.hasOwn(previous||{},field))value[field]=previous[field];
+    }
+  }
   if(!uid){
     if(value===null)localStorage.removeItem(k);
     else localStorage.setItem(k,JSON.stringify(value));
@@ -81,7 +108,7 @@ function write(k,value){
   if(!blocked)status(automatic()?'Modifications en attente…':'Modifications locales à sauvegarder.');
   schedule(900);
 }
-export const account={connected:!!uid,read,write,snapshot};
+export const account={connected:!!uid,read,write,snapshot,medicationEnabled,setMedication};
 function refreshView(changes){
   if(changes.length)window.dispatchEvent(new CustomEvent('mavie-refresh',{detail:changes}));
 }
@@ -90,8 +117,11 @@ function updateUI(){
   $('cloud-controls').hidden=!uid;
   $('cloud-user').textContent=uid?'Compte connecté · '+(authStore===localStorage?'appareil personnel':'session temporaire'):'';
   $('cloud-auto').checked=automatic();
+  $('delete-cancel').disabled=busy;
+  $('cloud-logout').disabled=busy;
+  $('med-choice').disabled=busy;
   for(const id of ['cloud-upload','cloud-download','use-cloud','use-local','cloud-auto'])$(id).disabled=busy;
-  for(const id of ['cloud-login','cloud-reset']){
+  for(const id of ['cloud-login','cloud-reset','delete-form']){
     for(const el of $(id).elements)el.disabled=busy;
   }
 }
@@ -139,16 +169,28 @@ async function remote(){
   const rows=new Map();
   for(const table of tables){
     const order=table===tables[0]?'log_date':'user_id';
-    for(let offset=0;;){
-      const batch=await request('/rest/v1/'+table+'?select=*&'+owner+'&order='+order+'&limit=500&offset='+offset,{token:await token()});
-      if(!Array.isArray(batch))throw Error('Réponse cloud inattendue.');
-      for(const row of batch){
-        const k=checkRow(table,row);
-        if(rows.has(k))throw Error('Doublon dans la sauvegarde.');
-        rows.set(k,row);
+    // Sans accord, récupérer les journées ordinaires puis seulement les dates
+    // et versions des autres lignes. Aucun horaire de prise dans la réponse.
+    const limited=table==='daily_logs'&&!medicationEnabled();
+    const filter='&or=(data->>medication.is.null,data->>medication.eq.false)&data->>medicationTime=is.null';
+    const queries=limited?['*'+filter,'user_id,log_date,updated_at']:['*'];
+    for(const select of queries){
+      const metadata=!select.startsWith('*');
+      for(let offset=0;;){
+        const batch=await request('/rest/v1/'+table+'?select='+select+'&'+owner+'&order='+order+'&limit=500&offset='+offset,{token:await token()});
+        if(!Array.isArray(batch))throw Error('Réponse cloud inattendue.');
+        for(const row of batch){
+          const k=checkRow(table,metadata?{...row,data:{}}:row);
+          if(metadata){
+            if(!rows.has(k))rows.set(k,{withheld:true,updated_at:row.updated_at});
+            continue;
+          }
+          if(rows.has(k))throw Error('Doublon dans la sauvegarde.');
+          rows.set(k,row);
+        }
+        if(batch.length<500)break;
+        offset+=batch.length;
       }
-      if(batch.length<500)break;
-      offset+=batch.length;
     }
   }
   return rows;
@@ -158,8 +200,10 @@ async function push(k,item){
   const date=daily?k.slice(7):null;
   const where=owner+(daily?'&log_date=eq.'+date:'');
   const stamp=new Date(Math.max(Date.now(),Date.parse(item.base||'1970-01-01')+1)).toISOString();
+  const access=await token();
+  if(!active()||(daily&&!medicationEnabled()&&(item.data.medication||item.data.medicationTime)))throw Error('Profil ou accord modifié.');
   const result=await request('/rest/v1/'+table+(item.base?'?'+where+'&updated_at=eq.'+encode(item.base):''),{
-    method:item.base?'PATCH':'POST',token:await token(),
+    method:item.base?'PATCH':'POST',token:access,
     body:item.base?{data:item.data,updated_at:stamp}:{user_id:uid,...(daily?{log_date:date}:{}),data:item.data}
   });
   if(!Array.isArray(result)||result.length!==1||checkRow(table,result[0])!==k||!equal(result[0].data,item.data))
@@ -190,12 +234,19 @@ async function syncRecords(mode,onlyKey){
   const rows=await remote();
   if(!active())return;
   const changed=[];
-  let sent=0;
+  let sent=0,held=false;
   resetConflict();
   try{
     for(const k of new Set([...keys(),...rows.keys()])){
       if(!active())return;
       const item=entry(k),row=rows.get(k);
+      // Une journée est un seul JSON. Ne pas écraser une ancienne prise en envoyant une copie expurgée.
+      if(row?.withheld){held=true;continue}
+      if(k.startsWith('mavie:d')&&!medicationEnabled()&&
+         [item?.data,row?.data].some(v=>v?.medication||v?.medicationTime)){
+        if(item?.dirty||row?.updated_at!==item?.base)held=true;
+        continue;
+      }
       if(row&&item&&equal(row.data,item.data)){
         if(item.dirty||item.base!==row.updated_at)localStorage.setItem(prefix+k,JSON.stringify({data:item.data,base:row.updated_at,dirty:false}));
         continue;
@@ -213,6 +264,7 @@ async function syncRecords(mode,onlyKey){
   if(!active())return;
   retry=3000;
   if(blocked){status('Conflit à résoudre dans les réglages.','error',true);return}
+  if(held){status('Synchro partielle. Les journées avec des prises restent en attente car le suivi est désactivé.');return}
   if(keys().some(k=>entry(k)?.dirty)){status('Modifications locales en attente.');return}
   syncError=false;
   localStorage.setItem(lastKey,String(Date.now()));
@@ -364,6 +416,7 @@ function eraseProfile(){
     if(readJSON(store,authKey)?.id===uid)store.removeItem(authKey);
   }
   for(const k of keys())localStorage.removeItem(prefix+k);
+  localStorage.removeItem(consentKey);
   localStorage.removeItem(autoKey);
   localStorage.removeItem(lastKey);
 }
@@ -383,11 +436,48 @@ function signOut(erase){
     keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
   location.reload();
 }
+$('delete-cancel').addEventListener('click',()=>{
+  $('delete-password').value='';
+  $('delete-panel').open=false;
+});
+$('delete-panel').addEventListener('toggle',()=>{
+  if(!$('delete-panel').open)$('delete-password').value='';
+});
+$('delete-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!uid||busy||!active())return;
+  const password=$('delete-password').value;
+  $('delete-password').value='';
+  if(!password||!confirm('Supprimer définitivement ce compte et toutes ses données cloud ? Cette action est irréversible.'))return;
+  return run(async()=>{
+    status('Suppression en cours…');
+    const access=await token();
+    if(!active())return;
+    try{
+      const answer=await request('/functions/v1/delete-account',{
+        method:'POST',token:access,body:{password,confirmation:'DELETE_MY_ACCOUNT'}
+      });
+      if(answer?.deleted!==true)throw Error();
+    }catch(error){
+      status(error.code===403?'Suppression refusée. Vérifie ton mot de passe et ta session.':
+        'Suppression non confirmée. Tes données locales sont conservées. Vérifie ton compte avant de réessayer.','error',true);
+      return;
+    }
+    if(!active())return;
+    clearTimeout(timer);
+    try{eraseProfile()}catch{
+      alert('Compte supprimé. Effacement local incomplet, vérifie les données du navigateur.');
+    }
+    document.body.hidden=true;
+    location.reload();
+  });
+});
+
 $('cloud-erase').addEventListener('change',()=>{
   $('cloud-logout').textContent=$('cloud-erase').checked?'Effacer et me déconnecter':'Déconnexion';
 });
 $('cloud-logout').addEventListener('click',()=>{
-  if(!uid||!active())return;
+  if(!uid||busy||!active())return;
   const erase=$('cloud-erase').checked;
   if(erase){
     const pending=keys().some(k=>entry(k)?.dirty);
@@ -435,6 +525,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
 window.addEventListener('storage',e=>{
   if(!active()){document.body.hidden=true;location.reload();return}
   dashboardSync();
+  if(e.key===consentKey){resetConflict();refreshView([consentKey]);return}
   if(uid&&e.key===autoKey){updateUI();schedule()}
   if(uid&&e.key?.startsWith(prefix)&&validKey(e.key.slice(prefix.length)))refreshView([e.key.slice(prefix.length)]);
 });

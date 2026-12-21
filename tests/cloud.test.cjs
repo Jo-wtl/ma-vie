@@ -43,7 +43,16 @@ function server(){
       Object.assign(row,body);
       return ok([row]);
     }
-    return ok([...rows].filter(([k])=>k.startsWith(prefix)).map(([,row])=>row));
+    let list=[...rows].filter(([k])=>k.startsWith(prefix)).map(([,row])=>row);
+    if(q.has('or')){
+      assert.equal(q.get('or'),'(data->>medication.is.null,data->>medication.eq.false)');
+      assert.equal(q.get('data->>medicationTime'),'is.null');
+      list=list.filter(row=>!row.data.medication&&row.data.medicationTime==null);
+    }
+    if(q.get('select')==='user_id,log_date,updated_at'){
+      list=list.map(({user_id,log_date,updated_at})=>({user_id,log_date,updated_at}));
+    }
+    return ok(list);
   }
   return {rows,fetch,calls};
 }
@@ -290,4 +299,55 @@ test('Un lien sans demande locale ne connecte personne',()=>{
   assert.equal(a.account.connected,false);
   assert.equal(db.calls.length,0);
   assert.match(a.$('cloud-status').textContent,/Lien inutilisable/);
+});
+test('Accord par profil, anciennes prises masquées, retrait et synchro partielle',async()=>{
+  const db=server(),d=device(db);
+  const a=await d.open().login('alice');
+  assert.equal(a.account.medicationEnabled(),false);
+  a.account.write(day,{waterMl:250,medication:true,medicationTime:'08:15'});
+  assert.equal(a.account.read(day).medication,undefined);
+  a.account.setMedication(true);
+  a.account.write(day,{waterMl:250,medication:true,medicationTime:'08:15'});
+  await a.$('cloud-upload').click();
+  assert.equal(d.open().account.medicationEnabled(),true);
+  a.account.setMedication(false);
+  assert.equal(a.account.snapshot()[day].medicationTime,undefined);
+  a.account.write(day,{waterMl:500});
+  a.account.write('mavie:d2026-01-02',{waterMl:250});
+  await a.$('cloud-upload').click();
+  assert.equal(db.rows.size,2);
+  assert.equal(db.calls.includes('PATCH'),false);
+  assert.match(a.$('cloud-status').textContent,/partielle/);
+  const second=await device(db).open().login('alice');
+  await second.$('cloud-download').click();
+  assert.equal(second.account.read(day),null);
+  a.account.setMedication(true);
+  assert.equal(a.account.read(day).medicationTime,'08:15');
+  a.$('cloud-logout').click();
+  assert.equal((await d.open().login('bob')).account.medicationEnabled(),false);
+});
+test('Compte conservé en cas de refus et profil effacé seulement après réponse positive',async()=>{
+  const db=server(),d=device(db);
+  const a=await d.open().login('alice');
+  a.account.setMedication(true);
+  a.account.write(day,{waterMl:250});
+  let allowed=false;
+  db.fetch=async (url,options)=>{
+    assert.match(url,/functions\/v1\/delete-account$/);
+    assert.equal(options.headers.Authorization,'Bearer alice');
+    assert.equal(JSON.parse(options.body).user_id,undefined);
+    return {ok:allowed,status:allowed?200:403,text:async()=>JSON.stringify({deleted:allowed})};
+  };
+  const page=d.open();
+  const submit=()=>{
+    page.$('delete-password').value='fictif';
+    return page.$('delete-form').submit({preventDefault(){}});
+  };
+  await submit();
+  assert.equal(page.$('delete-password').value,'');
+  assert.equal(d.open().account.read(day).waterMl,250);
+  allowed=true;
+  await submit();
+  assert.equal(d.open().account.connected,false);
+  assert.equal([...d.localStorage.keys()].some(k=>k.startsWith('ma-vie.profile.alice.')),false);
 });
