@@ -1,7 +1,8 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const code=fs.readFileSync(require.resolve('../cloud.js'),'utf8');
+const code=fs.readFileSync(require.resolve('../cloud.js'),'utf8')
+  .replace(/^import .*$/m,'').replace('export const account','const account')+'\naccount;';
 const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const day='mavie:d2026-01-01';
 const key='ma-vie.auth.v1';
@@ -57,11 +58,11 @@ function device(db){
     const navigator={onLine:true};
     const window={addEventListener:(k,fn)=>events[k]=fn,dispatchEvent(){},
       URL:{createObjectURL(blob){window.exported=blob;return 'blob:test'}}};
-    vm.runInNewContext(code,{document:{body:{},getElementById:$,addEventListener(){},createElement:()=>({click(){}})},
+    const account=vm.runInNewContext(code,{$,notify(){},document:{body:{},getElementById:$,addEventListener(){},createElement:()=>({click(){}})},
       navigator,window,localStorage,sessionStorage,fetch:db.fetch,crypto,Blob,AbortController,
       location:{reload(){}},CustomEvent:class{},confirm:()=>true,TypeError,
       setTimeout(fn,ms){timers.set(fn,ms);return fn},clearTimeout(fn){timers.delete(fn)}});
-    return {$,navigator,events,window,account:window.maVieAccount,
+    return {$,navigator,events,window,account,
       async tick(){
         for(const [fn,ms] of [...timers])if(ms<15000){timers.delete(fn);await fn()}
       },
@@ -176,4 +177,44 @@ test('Dashboard : heure par profil et dernière réussite conservée hors ligne'
   a.$('cloud-logout').click();
   const b=await d.open().login('bob');
   assert.equal(b.$('sync-summary').textContent,'Mode manuel');
+});
+test('Deux profils, quatre tables et restauration indépendante dans les deux sens',async()=>{
+  const db=server(), shared=device(db);
+  const records=['alice','bob'].map((name,i)=>({[day]:{waterMl:250*(i+1)},'mavie:settings':{firstName:name},'mavie-meals-v1':{favorites:{[name]:{id:name}}},'mavie-cooking-v1':{step:i+1}}));
+  for (const data of records){
+    const c=await shared.open().login(data['mavie:settings'].firstName);
+    assert.deepEqual(JSON.parse(JSON.stringify(c.account.snapshot())),{});
+    for(const [k,v] of Object.entries(data))c.account.write(k,v);
+    await c.$('cloud-upload').click();
+    await c.$('cloud-logout').click();
+  }
+  assert.equal(db.rows.size,8);
+  for (const data of records.reverse()){
+    const c=await device(db).open().login(data['mavie:settings'].firstName);
+    await c.$('cloud-download').click();
+    assert.deepEqual(JSON.parse(JSON.stringify(c.account.snapshot())),data);
+  }
+});
+test('Le PATCH suivant utilise la date du serveur même avec des microsecondes',async()=>{
+  const db=server(),fetch=db.fetch;
+  let n=0;
+  db.fetch=async(url,options)=>{
+    const res=await fetch(url,options);
+    if(options.method==='PATCH'){
+      const rows=JSON.parse(await res.text());
+      if(rows.length){
+        rows[0].updated_at='2026-01-01T00:00:00.00000'+(++n)+'+00:00';
+        db.rows.set('alice/daily_logs/2026-01-01',rows[0]);
+        return {ok:true,text:async()=>JSON.stringify(rows)};
+      }
+    }
+    return res;
+  };
+  const a=await device(db).open().login('alice');
+  for(const waterMl of [250,500,750]){
+    a.account.write(day,{waterMl});
+    await a.$('cloud-upload').click();
+  }
+  assert.equal(n,2);
+  assert.equal(db.rows.get('alice/daily_logs/2026-01-01').data.waterMl,750);
 });

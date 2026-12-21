@@ -1,8 +1,6 @@
-(() => {
-'use strict';
+import { $, notify } from './ui.js';
 const URL='https://bsytqcwylyxkmginvvju.supabase.co';
 const KEY='sb_publishable_m43DXbmL2OJ8PW5KWucNgg_l0f5HtES';
-const $=id=>document.getElementById(id);
 const tables=['daily_logs','user_settings','meal_state','cooking_sessions'];
 const storageKeys=['mavie:settings','mavie-meals-v1','mavie-cooking-v1'];
 const validKey=k=>storageKeys.includes(k)||/^mavie:d\d{4}-\d{2}-\d{2}$/.test(k);
@@ -42,7 +40,7 @@ function status(text,state='',toast=false){
   dashboardSync();
   $('cloud-status').textContent=text;
   $('cloud-status').dataset.state=state;
-  if(toast)window.maVieToast?.(text,state==='ok'?'success':'error');
+  if(toast)notify(text,state==='ok'?'success':'error');
 }
 function read(k){
   if(!validKey(k))throw Error('Clé inconnue.');
@@ -76,7 +74,7 @@ function write(k,value){
   if(!blocked)status(automatic()?'Modifications en attente…':'Modifications locales à sauvegarder.');
   schedule(900);
 }
-window.maVieAccount={connected:!!uid,read,write,snapshot};
+export const account={connected:!!uid,read,write,snapshot};
 function refreshView(changes){
   if(changes.length)window.dispatchEvent(new CustomEvent('mavie-refresh',{detail:changes}));
 }
@@ -312,4 +310,3 @@ if(uid){
   status(automatic()?'Synchronisation en attente…':'Compte connecté · synchronisation manuelle.');
   schedule(400);
 }
-})();
