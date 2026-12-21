@@ -81,7 +81,7 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
       <div class="card rt" id="home-food">
         <div class="row"><b>Repas maison</b><span data-i="pot"></span></div>
         <strong id="stock" aria-live="polite"></strong><small>En stock</small>
-        <div class="food-actions"><button data-food="eat" id="eat" aria-label="Manger une portion">− 1</button><button data-food="prep" aria-label="Ajouter ou corriger les portions">Stock +</button></div>
+        <div class="food-actions"><button data-food="eat" id="eat" aria-label="J’ai mangé une portion">− J’ai mangé</button><button data-food="prep" aria-haspopup="dialog">+ J’ai cuisiné</button></div>
       </div>
       <div class="card rt" id="fun-food">
         <div class="row"><b>Repas plaisir</b><span data-i="utensils"></span></div>
@@ -92,9 +92,18 @@ h1{margin:16px 0 0;font-size:33px;line-height:1.12;font-weight:500;letter-spacin
     <dialog id="prep" aria-labelledby="prep-title">
       <div class="row"><b id="prep-title">Repas maison</b><button id="prep-close" class="round" aria-label="Fermer">×</button></div>
       <form id="prep-form">
-        <label for="qty">Portions préparées</label>
-        <input id="qty" type="number" inputmode="numeric" min="1" step="1" required value="4">
-        <button class="btn">Ajouter au stock</button>
+        <label for="qty">Combien de portions as-tu préparées ?</label>
+        <div class="qty-control">
+          <button type="button" id="qty-minus" aria-label="Une portion de moins">−</button>
+          <input id="qty" type="number" inputmode="numeric" min="1" step="1" required value="1">
+          <button type="button" id="qty-plus" aria-label="Une portion de plus">+</button>
+        </div>
+        <div id="qty-options" role="group" aria-label="Choix rapide">
+          <button type="button" data-qty="1">1</button><button type="button" data-qty="2">2</button><button type="button" data-qty="3">3</button><button type="button" data-qty="4">4</button><button type="button" data-qty="5">5</button><button type="button" data-qty="6">6</button>
+        </div>
+        <small class="mute">Ton repère habituel · 4 portions</small>
+        <output id="qty-preview" for="qty" aria-live="polite"></output>
+        <button class="btn" id="qty-add">Ajouter au stock</button>
       </form>
       <p class="mute" id="food-detail"></p>
       <button class="btn ghost" data-food="undo" id="food-undo">Annuler un repas maison</button>
@@ -201,7 +210,10 @@ textarea{width:100%;font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,san
 <div class="card glass"><div id="meal-shopping"></div><button class="btn ghost" id="meal-copy" style="margin-top:12px"><span data-i="copy"></span><span>Copier la liste</span></button><p class="mute" id="meal-copy-status" role="status"></p></div>
 <p class="mute" style="font-size:12px">Recettes sans sel ajouté. Choisis des ingrédients nature et vérifie les étiquettes. Portions indicatives pour une personne, à adapter à tes besoins et consignes personnelles.</p>
 </section>
-</main><dialog id="cook-dialog" aria-labelledby="cook-title"><div class="cook-shell"><header class="row"><button class="cook-topbar-btn" id="cook-prev" aria-label="Étape précédente"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span id="cook-count" class="mute" aria-live="polite" aria-atomic="true"></span><button class="cook-topbar-btn" id="cook-close" autofocus aria-label="Fermer et reprendre plus tard"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header><div id="cook-progress" class="cook-progress"></div><div class="cook-content"><p id="cook-recipe" class="mute"></p><h1 id="cook-title"></h1><p id="cook-instruction"></p><details id="cook-ingredients"><summary>Ingrédients et quantités</summary><ul id="cook-list"></ul></details><div id="cook-timer-box" class="card"><div class="row"><label for="cook-minutes">Minuteur (min)</label><input id="cook-minutes" type="number" min="1" max="180" inputmode="numeric" value="5"></div><div id="cook-clock" role="timer">05:00</div><div class="row"><button class="btn" id="cook-timer">Démarrer</button><button class="btn ghost" id="cook-reset">Réinitialiser</button></div><p id="cook-timer-status" role="status" class="mute"></p></div><p id="cook-status" role="status" class="mute"></p></div><footer><button class="btn" id="cook-next">Étape suivante</button><button class="btn ghost" id="cook-done" hidden>Ajouter au stock</button></footer></div></dialog>
+</main><dialog id="cook-dialog" aria-labelledby="cook-title"><div class="cook-shell"><header class="row"><button class="cook-topbar-btn" id="cook-prev" aria-label="Étape précédente"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span id="cook-count" class="mute" aria-live="polite" aria-atomic="true"></span><button class="cook-topbar-btn" id="cook-close" autofocus aria-label="Fermer et reprendre plus tard"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header><div id="cook-progress" class="cook-progress"></div><div class="cook-content"><p id="cook-recipe" class="mute"></p><h1 id="cook-title"></h1><p id="cook-instruction"></p><details id="cook-ingredients"><summary>Ingrédients et quantités</summary><ul id="cook-list"></ul></details><div id="cook-timer-box" class="card"><div class="row"><label for="cook-minutes">Minuteur (min)</label><input id="cook-minutes" type="number" min="1" max="180" inputmode="numeric" value="5"></div><div id="cook-clock" role="timer">05:00</div><div class="row"><button class="btn" id="cook-timer">Démarrer</button><button class="btn ghost" id="cook-reset">Réinitialiser</button></div><p id="cook-timer-status" role="status" class="mute"></p></div><div id="cook-yield" hidden><label for="cook-qty">Portions réellement préparées</label>
+<div class="qty-control"><button id="yield-minus" aria-label="Une portion de moins">−</button>
+<input id="cook-qty" type="number" inputmode="numeric" min="1" step="1" required>
+<button id="yield-plus" aria-label="Une portion de plus">+</button></div></div><p id="cook-status" role="status" class="mute"></p></div><footer><button class="btn" id="cook-next">Étape suivante</button><button class="btn ghost" id="cook-done" hidden>Ajouter au stock</button></footer></div></dialog>
 
 <style>
 nav{position:fixed;left:0;right:0;bottom:0;background:#17171a;border-radius:34px 34px 0 0;padding:0 16px calc(12px + env(safe-area-inset-bottom))}
@@ -506,8 +518,20 @@ nav a:active{scale:.95}
 #fun-food button+button{background:#fdba88;font-size:22px}
 #food button:disabled{opacity:.42}
 #prep{margin:auto;padding:20px;width:min(92vw,390px);border:1px solid #ffffff25;border-radius:26px;background:#242525;color:var(--ink)}
+#home-food .food-actions{flex-direction:column}
+#home-food .food-actions button{font-size:14px;padding:4px}
+.qty-control,#qty-options{display:flex;gap:6px;align-items:center}
+.qty-control button,#qty-options button{background:#ffffff0d;border:1px solid #ffffff30;border-radius:16px;height:44px;min-width:0;flex:1}
+.qty-control button{font-size:24px;flex:0 0 48px}
+#qty-options button[aria-pressed=true]{background:#83e1df;color:#122827;font-weight:700}
+#qty-options button[data-qty="4"]{border-color:#83e1df}
+#prep #qty,#cook-dialog #cook-qty{min-width:0;flex:1;color:white;background:#ffffff09;text-align:center;border-radius:16px;border:1px solid #ffffff30;font-size:23px;padding:8px;appearance:textfield}
+.qty-control input::-webkit-inner-spin-button{appearance:none}
+#prep form{text-align:center}
+#qty-preview{font-weight:600;color:#83e1df}
+#cook-yield{display:grid;gap:10px;margin:12px 0}
 #prep::backdrop{background:#0009;backdrop-filter:blur(8px)}
-#prep form{display:grid;grid-template-columns:1fr 72px;gap:12px;align-items:center;margin:16px 0}
+#prep form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:center;margin:16px 0}
 #prep input{width:100%;padding:10px;font-size:18px;border:1px solid #ffffff24;border-radius:14px;background:#131414;color:white;text-align:center}
 #prep .btn{grid-column:1/-1;width:100%;margin-top:6px;font-size:14px}
 #prep p{font-size:13px;margin:18px 0 6px}
@@ -576,7 +600,7 @@ function weekDates(date){
 }
 function stock(){return totals(Object.keys(days).filter(k=>k<=today).map(k=>days[k])).stock}
 function addStock(n){
-  if(!count(n))return false;
+  if(!count(n)||!Number.isSafeInteger(stock()+n))return false;
   return setDay({prepared:count(day(today).prepared)+n,cooked:true});
 }
 function changeFood(action){
@@ -607,15 +631,29 @@ function renderFood(){
 $('food').addEventListener('click',e=>{
   const action=e.target.closest('[data-food]')?.dataset.food;
   if(!action)return;
-  if(action==='prep'){$('qty').value='4';$('prep').showModal();return}
+  if(action==='prep'){$('qty').value='1';previewStock();$('prep').showModal();return}
   if(changeFood(action)){
     if($('prep').open)$('prep').close();
     window.maVieToast?.(({eat:'Repas maison enregistré',minus:'Repas plaisir retiré',plus:'Repas plaisir ajouté',undo:'Portion remise en stock',correct:'Stock corrigé'})[action],'success');
   }
 });
+function previewStock(){
+  const n=count(Number($('qty').value)),before=stock(),after=before+n;
+  $('qty-minus').disabled=n<=1;
+  $('qty-add').disabled=!n||!Number.isSafeInteger(after);
+  $('qty-options').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.qty===n)));
+  $('qty-preview').textContent=$('qty-add').disabled?'Choisis un nombre entier positif.':'Stock après ajout · '+before+' → '+after+' portion'+(after>1?'s':'');
+}
+$('qty').addEventListener('input',previewStock);
+$('qty-options').addEventListener('click',e=>{
+  if(e.target.dataset.qty){$('qty').value=e.target.dataset.qty;previewStock()}
+});
+for(const [id,delta] of [['qty-minus',-1],['qty-plus',1]]){
+  $(id).onclick=()=>{$('qty').value=Math.max(1,count(Number($('qty').value))+delta);previewStock()};
+}
 $('prep-form').addEventListener('submit',e=>{
   e.preventDefault();today=key(new Date());
-  if(addStock(Number($('qty').value))){$('prep').close();window.maVieToast?.('Portions ajoutées au stock','success')}
+  if($('prep').open&&addStock(Number($('qty').value))){$('prep').close();window.maVieToast?.('Portions ajoutées au stock','success')}
 });
 $('prep-close').onclick=()=>$('prep').close();
 function ring(id,parts,unit,empty){
@@ -953,14 +991,32 @@ async function keepAwake(){if(!dlg.open||document.hidden||wake||!navigator.wakeL
 function stopAwake(){if(wake){wake.release().catch(()=>{});wake=null}}
 function timerSeconds(){return session?.end?Math.max(0,Math.ceil((session.end-Date.now())/1000)):Math.max(0,session?.remaining??300)}
 function tickCook(){if(!session)return;const sec=timerSeconds();$('cook-clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');if(session.end&&sec===0){session.end=null;session.remaining=0;session.expired=true;persistCook();try{navigator.vibrate?.(200)}catch{}}$('cook-timer-status').textContent=session.expired?'Minuteur terminé.':'';$('cook-timer').textContent=session.end?'Pause':sec===0?'Redémarrer':'Démarrer';$('cook-minutes').disabled=!!session.end}
-function renderCook(){if(!session)return;const r=session.recipe,done=session.step===r.steps.length;$('cook-count').textContent=done?'Recette terminée':'Étape '+(session.step+1)+' sur '+r.steps.length;$('cook-recipe').textContent=r.title+' · '+session.portions+' pers.';$('cook-title').textContent=done?'Bon appétit !':'Étape '+(session.step+1);$('cook-instruction').textContent=done?'Il ne reste plus qu’à savourer.':r.steps[session.step];$('cook-progress').innerHTML=r.steps.map((_,i)=>'<i class="'+(i<=session.step?'on':'')+'"></i>').join('');$('cook-prev').disabled=session.step===0;$('cook-next').textContent=done?'Retour aux recettes':session.step===r.steps.length-1?'Terminer la recette':'Étape suivante';$('cook-done').hidden=!done;$('cook-done').textContent=session.marked?'Déjà enregistré':'Ajouter au stock · '+session.portions+' portion'+(session.portions>1?'s':'');$('cook-done').disabled=!!session.marked;$('cook-timer-box').hidden=done&&!session.end;$('cook-ingredients').hidden=done;$('cook-list').innerHTML=r.ingredients.map(i=>'<li>'+esc(label({...i,quantity:Math.round(i.quantity*session.portions/(r.servings||1)*1000)/1000}))+'</li>').join('');$('cook-minutes').value=session.minutes||5;tickCook();dlg.scrollTop=0}
+function renderCook(){if(!session)return;const r=session.recipe,done=session.step===r.steps.length;$('cook-count').textContent=done?'Recette terminée':'Étape '+(session.step+1)+' sur '+r.steps.length;$('cook-recipe').textContent=r.title+' · '+session.portions+' pers.';$('cook-title').textContent=done?'Bon appétit !':'Étape '+(session.step+1);$('cook-instruction').textContent=done?'Il ne reste plus qu’à savourer.':r.steps[session.step];$('cook-progress').innerHTML=r.steps.map((_,i)=>'<i class="'+(i<=session.step?'on':'')+'"></i>').join('');$('cook-prev').disabled=session.step===0;$('cook-next').textContent=done?'Retour aux recettes':session.step===r.steps.length-1?'Terminer la recette':'Étape suivante';$('cook-done').hidden=!done;$('cook-yield').hidden=!done||!!session.marked;
+if(done){$('cook-qty').value=session.portions;updateYield()}
+$('cook-timer-box').hidden=done&&!session.end;$('cook-ingredients').hidden=done;$('cook-list').innerHTML=r.ingredients.map(i=>'<li>'+esc(label({...i,quantity:Math.round(i.quantity*session.portions/(r.servings||1)*1000)/1000}))+'</li>').join('');$('cook-minutes').value=session.minutes||5;tickCook();dlg.scrollTop=0}
 function openCook(){if(!session)return;pauseToast();if(!dlg.open)dlg.showModal();renderCook();keepAwake()}
 function startCook(r){if(!r.steps.length)return;if(session&&session.recipe.id===r.id){openCook();return}if(session&&!confirm('Remplacer la recette en cours ? Son minuteur sera arrêté.'))return;session={recipe:r,portions:portions(r),step:0,minutes:5,remaining:300,end:null};persistCook();$('cook-status').textContent='';openCook()}
 function closeCook(){persistCook();dlg.close()}
 dlg.addEventListener('close',stopAwake);dlg.addEventListener('cancel',e=>{e.preventDefault();closeCook()});$('cook-close').addEventListener('click',closeCook);$('cook-resume').addEventListener('click',openCook);
 $('cook-prev').addEventListener('click',()=>{if(session&&session.step>0){session.step--;persistCook();renderCook()}});
 $('cook-next').addEventListener('click',()=>{if(!session)return;if(session.step===session.recipe.steps.length){if(session.end&&!confirm('Arrêter le minuteur et quitter ?'))return;session=null;persistCook();dlg.close();return}session.step++;persistCook();renderCook()});
-$('cook-done').addEventListener('click',()=>{if(!session.marked&&window.maVieMarkCooked?.(session.portions)){session.marked=true;persistCook();$('cook-status').textContent='Portions ajoutées au stock.';$('cook-done').disabled=true}else $('cook-status').textContent='Stock inchangé. Réessaie.'});
+function updateYield(){
+  const n=Number($('cook-qty').value),ok=Number.isSafeInteger(n)&&n>0;
+  $('yield-minus').disabled=!ok||n<=1;
+  $('cook-done').disabled=!!session.marked||!ok;
+  $('cook-done').textContent=session.marked?'Déjà enregistré':ok?'Ajouter au stock · '+n+' portion'+(n>1?'s':''):'Choisis un nombre entier positif';
+}
+$('cook-qty').addEventListener('input',updateYield);
+for(const [id,delta] of [['yield-minus',-1],['yield-plus',1]]){
+  $(id).onclick=()=>{$('cook-qty').value=Math.max(1,Math.floor(Number($('cook-qty').value))+delta);updateYield()};
+}
+$('cook-done').addEventListener('click',()=>{
+  if(!session||session.marked)return;
+  const n=Number($('cook-qty').value);
+  if(!window.maVieMarkCooked?.(n)){$('cook-status').textContent='Stock inchangé. Réessaie.';return}
+  session.marked=true;persistCook();$('cook-yield').hidden=true;updateYield();
+  $('cook-status').textContent=n+(n===1?' portion ajoutée':' portions ajoutées')+' au stock.';
+});
 $('cook-minutes').addEventListener('change',()=>{if(!session||session.end)return;session.minutes=Math.max(1,Math.min(180,Math.round(Number($('cook-minutes').value)||5)));session.remaining=session.minutes*60;session.expired=false;$('cook-minutes').value=session.minutes;persistCook();tickCook()});
 $('cook-timer').addEventListener('click',()=>{if(!session)return;if(session.end){session.remaining=timerSeconds();session.end=null}else{session.end=Date.now()+(timerSeconds()||session.minutes*60)*1000;session.expired=false}persistCook();tickCook()});
 $('cook-reset').addEventListener('click',()=>{if(!session)return;session.end=null;session.remaining=(session.minutes||5)*60;session.expired=false;persistCook();tickCook()});
