@@ -12,15 +12,23 @@
 
 Ma Vie privilégie les interactions rapides, une interface apaisante et la maîtrise des données. Sa direction artistique **Liquid Graphite** associe des surfaces sombres, des effets de verre, des accents aqua, une typographie système et des icônes de style Lucide.
 
-## Fonctionnalités disponibles — V3.0
+## Fonctionnalités disponibles — V3.0.1
 
 | Espace | Fonctionnalités |
 | --- | --- |
-| Aujourd’hui | Routines personnalisables, saisie rapide et repères quotidiens |
+| Aujourd’hui | Routines, stock de portions et compteur hebdomadaire des repas plaisir |
 | À table | Catalogue de recettes, filtres, favoris, portions ajustables, menus et liste de courses |
 | Cuisine | Étapes guidées, minuteur et reprise locale d’une recette |
-| Progression | Historique, calendrier et visualisations par période |
+| Progression | Courbe d’hydratation, répartition des repas et de l’énergie, calendrier |
 | Réglages | Prénom, préférences, connexion, synchronisation, historique CSV et export JSON |
+
+### Suivre les repas et l’hydratation
+
+- Ajouter les portions préparées via **Stock +** ou en fin de recette. Utiliser **− 1** au moment du repas. Le stock se reporte d’une semaine à l’autre. Les corrections dans Stock + concernent la journée en cours.
+- Le compteur des repas plaisir repart le lundi. Le repère de 1 à 2 reste indicatif. Le graphique compare les portions consommées et les repas plaisir enregistrés.
+- La courbe relie les jours consécutifs avec une quantité d’eau positive. Les jours sans saisie restent vides et ne comptent pas dans la moyenne.
+- L’import accepte les anciens CSV à huit colonnes. Une ancienne journée de cuisine ne crée aucune portion. Un ancien repas au restaurant compte pour un repas plaisir. Les nouveaux exports ajoutent les quantités préparées, consommées et les repas plaisir.
+- Après une utilisation hors ligne, laisser la synchronisation se terminer avant de modifier le stock sur un autre appareil. Deux appareils hors ligne peuvent décompter la même portion.
 
 ## Stockage et synchronisation
 
