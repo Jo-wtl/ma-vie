@@ -108,7 +108,7 @@ function ring(id,parts,unit,empty){
   });
   const bg=total?'conic-gradient('+stops.join(',')+')':'#ffffff17';
   $(id).innerHTML='<div class="ring"><div><strong>'+total+'</strong>'+unit+'</div></div><div class="legend">'+
-    parts.map(([label,n,color])=>'<div><i></i>'+label+'<b>'+n+'</b></div>').join('')+'</div>';
+    parts.map(([label,n])=>'<div><i></i>'+label+'<b>'+n+'</b></div>').join('')+'</div>';
   $(id).querySelectorAll('.ring').forEach(el=>{el.style.background=bg});
   $(id).querySelectorAll('.legend i').forEach((el,i)=>{el.style.background=parts[i][2]});
   if(!total)$(id).insertAdjacentHTML('beforeend','<small class="mute">'+empty+'</small>');
@@ -215,7 +215,14 @@ $('reg').querySelectorAll('.p-cells').forEach((row,i)=>{
 $('mtitle').textContent=cap(first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}));
 let c=['L','M','M','J','V','S','D'].map(x=>'<div class="h">'+x+'</div>').join('');
 for(let i=0;i<(first.getDay()+6)%7;i++)c+='<div></div>';
-for(let i=1;i<=nd;i++){const k=key(new Date(now.getFullYear(),now.getMonth(),i)),d=days[k],has=d&&(d.waterMl>0||count(d.eaten)||count(d.prepared)||active().some(h=>d[h.k])||d.energy);c+='<button class="p-day '+(k===today?'t':'')+'" data-date="'+k+'" '+(k>today?'disabled':'')+' aria-label="'+k+(has?' : activité renseignée':'')+'">'+i+(has?'<i></i>':'')+'</button>'}
+const calendarDate=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+for(let i=1;i<=nd;i++){
+  const date=new Date(now.getFullYear(),now.getMonth(),i);
+  const k=key(date),d=days[k];
+  const has=d&&(d.waterMl>0||count(d.eaten)||count(d.prepared)||active().some(h=>d[h.k])||d.energy);
+  const label=calendarDate.format(date)+(has?', activité renseignée':'');
+  c+='<button class="p-day '+(k===today?'t':'')+'" data-date="'+k+'" '+(k>today?'disabled':'')+' aria-label="'+esc(label)+'">'+i+(has?'<i></i>':'')+'</button>';
+}
 $('cal').innerHTML=c;$('p-detail').textContent='Un point indique une journée renseignée.';
 const E={low:['Basse','#ffba89'],medium:['Moyenne','#c4b5fd'],good:['Bonne','#83e1df']};
 ring('en',Object.entries(E).map(([k,[label,color]])=>[label,w.filter(x=>days[x]?.energy===k).length,color]),'j. saisis','Aucune énergie renseignée sur cette période.');
@@ -273,7 +280,7 @@ $('toggles').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)
 $('csv').addEventListener('click',async()=>{
   const r=[['date','citron','medicament','heure_medicament','eau_ml','cuisine','resto','energie','portions_preparees','portions_mangees','repas_plaisir']];
   for(const k of Object.keys(days).sort()){const d=days[k];r.push([k,+!!d.lemon,+!!d.medication,d.medicationTime||'',d.waterMl||0,+!!d.cooked,+!!d.restaurant,d.energy||'',count(d.prepared),count(d.eaten),treats(d)])}
-  try{await navigator.clipboard.writeText(r.map(x=>x.join(';')).join('\n'));$('csvok').textContent='Copié !'}catch(e){$('csvok').textContent='Copie refusée.'}
+  try{await navigator.clipboard.writeText(r.map(x=>x.join(';')).join('\n'));$('csvok').textContent='Copié !'}catch{$('csvok').textContent='Copie refusée.'}
 });
 $('impgo').addEventListener('click',()=>{if(!ready)return;
   const lines=$('imp').value.trim().split(/\r?\n/).filter(Boolean);let n=0;

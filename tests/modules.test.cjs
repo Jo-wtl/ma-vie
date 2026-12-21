@@ -79,7 +79,7 @@ test('Chargement réel des modules avec DOM simulé, quatre vues et démarrage d
   await import('../meals.js');
   await new Promise(resolve=>setImmediate(resolve));
   for(const view of views){
-    location.hash='#'+view.id.slice(2);
+    globals.location.hash='#'+view.id.slice(2);
     listeners.globalhashchange.forEach(fn=>fn());
     assert.deepEqual(views.filter(v=>v.active),[view]);
   }
