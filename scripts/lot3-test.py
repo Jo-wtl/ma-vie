@@ -2,6 +2,7 @@
 import argparse
 import getpass
 import re
+import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -18,10 +19,39 @@ MIME = {".html": "text/html; charset=utf-8", ".css": "text/css",
         ".png": "image/png", ".webmanifest": "application/manifest+json"}
 
 
+def value(text, name):
+    text = re.sub(r"^(?:export\s+)?(?:NEXT_PUBLIC_)?SUPABASE_" + name + r"\s*=\s*", "", text.strip())
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in ("'", '"'):
+        text = text[1:-1]
+    return text.strip()
+
+
+def project_url(text):
+    url = value(text, "URL").rstrip("/").lower()
+    if url == PROD:
+        raise ValueError("Projet principal refusé. Sélectionne Ma Vie - TEST.")
+    if not re.fullmatch(r"https://[a-z0-9]{20}\.supabase\.co", url):
+        raise ValueError("Format d’URL incorrect. Copie les deux lignes du bloc .env.local de TEST.")
+    return url
+
+
+def parse_config(text):
+    fields = {}
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        match = re.fullmatch(r"(?:export\s+)?(?:NEXT_PUBLIC_)?SUPABASE_(URL|PUBLISHABLE_KEY)\s*=.*", line.strip())
+        if not match or match[1] in fields:
+            raise ValueError("Copie uniquement les deux lignes URL et PUBLISHABLE_KEY de Ma Vie - TEST.")
+        fields[match[1]] = value(line, match[1])
+    if len(fields) != 2:
+        raise ValueError("Bloc incomplet. Copie les deux lignes du bloc .env.local ensemble.")
+    return project_url(fields["URL"]), fields["PUBLISHABLE_KEY"]
+
+
 def prepare(url, key, deletion=False):
-    url = url.strip().rstrip("/")
-    if url == PROD or not re.fullmatch(r"https://[a-z0-9]{20}\.supabase\.co", url):
-        raise ValueError("URL refusée. Utilise la Project URL de Ma Vie - TEST.")
+    url = project_url(url)
+    key = value(key, "PUBLISHABLE_KEY")
     if not re.fullmatch(r"sb_publishable_[a-zA-Z0-9_-]{16,}", key):
         raise ValueError("Seule une clé sb_publishable_ de TEST est acceptée.")
     assets = {name: (ROOT / name).read_bytes() for name in FILES}
@@ -72,12 +102,21 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--avec-suppression", action="store_true", help="Après déploiement sur TEST uniquement")
+    parser.add_argument("--presse-papiers", action="store_true", help="Lire les deux lignes .env.local sur Mac")
     args = parser.parse_args()
-    url = input("Project URL de Ma Vie - TEST > ").strip()
-    if url.rstrip("/") == PROD:
-        raise ValueError("Projet principal refusé.")
-    key = getpass.getpass("Clé sb_publishable_ de Ma Vie - TEST (saisie masquée) > ").strip()
-    assets = prepare(url, key, args.avec_suppression)
+    if args.presse_papiers:
+        while True:
+            input("Copie les deux lignes .env.local de Ma Vie - TEST, puis reviens ici et appuie sur Entrée > ")
+            try:
+                url, key = parse_config(subprocess.check_output(["/usr/bin/pbpaste"], text=True))
+                assets = prepare(url, key, args.avec_suppression)
+                break
+            except ValueError as exc:
+                print(exc)
+    else:
+        url = project_url(input("Project URL de Ma Vie - TEST > "))
+        key = getpass.getpass("Clé sb_publishable_ de Ma Vie - TEST (saisie masquée) > ")
+        assets = prepare(url, key, args.avec_suppression)
     with ThreadingHTTPServer((HOST, PORT), Handler) as server:
         server.assets = assets
         print(f"Ma Vie · TEST prête sur http://{ADDRESS}/#reglages — Ctrl+C pour arrêter.", flush=True)
