@@ -2,10 +2,11 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const html=require('node:fs').readFileSync(require.resolve('../index.html'),'utf8');
+const meals=require('node:fs').readFileSync(require.resolve('../meals.js'),'utf8');
 test('Nouveautés du catalogue et navigation',async()=>{
-  for(const script of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(script[1]);
-  const start=html.indexOf("const toast=$('recipe-toast')");
-  const end=html.indexOf("const cookKey=",start);
+  const ui=require('node:fs').readFileSync(require.resolve('../ui.js'),'utf8');
+  const start=ui.indexOf("const toast=$('recipe-toast')");
+  const end=ui.indexOf("// Navigation et défilement",start);
   assert.ok(start>0&&end>start);
   const elements={},storage=new Map();
   function $(id){
@@ -20,7 +21,7 @@ test('Nouveautés du catalogue et navigation',async()=>{
     render(){},save(){},fetch:async()=>({ok:online,json:async()=>({
       recipes:ids.map(id=>({id,title:id,steps:[],ingredients:[]}))
     })})});
-  vm.runInContext(html.slice(start,end),ctx);
+  vm.runInContext(ui.slice(start,end)+"\n"+meals.slice(meals.indexOf('const seenKey='),meals.lastIndexOf("$('meal-list').addEventListener('click'")),ctx);
   const toast=$('recipe-toast');
   await ctx.refresh();
   assert.ok(toast.hidden);
@@ -45,8 +46,8 @@ test('Nouveautés du catalogue et navigation',async()=>{
   ctx.dlg.open=false;
   ctx.noticeRecipes(ctx.catalog);
   assert.equal($('recipe-message').textContent,'2 nouvelles recettes disponibles');
-  ctx.window.maVieToast('Sauvegarde vérifiée','success');
-  ctx.window.maVieToast('Conflit','error');
+  ctx.notify('Sauvegarde vérifiée','success');
+  ctx.notify('Conflit','error');
   assert.equal($('recipe-message').textContent,'2 nouvelles recettes disponibles');
   $('recipe-view').click();
   assert.ok($('recipe-view').hidden);
@@ -69,10 +70,10 @@ test('Favoris : ajout, retrait et stockage bloqué',()=>{
   const list={addEventListener(type,fn){this[type]=fn}};
   const ctx=vm.createContext({state,$:()=>list,all:()=>[{id:'test'}],render(){},
     save:()=>true,notify:(...args)=>events.push(args)});
-  const start=html.indexOf("$('meal-list').addEventListener('click'");
-  const end=html.indexOf('render()});',html.indexOf('const previous=target',start));
+  const start=meals.indexOf("$('meal-list').addEventListener('click'");
+  const end=meals.indexOf('render()});',meals.indexOf('const previous=target',start));
   assert.ok(start>0&&end>start);
-  vm.runInContext(html.slice(start,end+12),ctx);
+  vm.runInContext(meals.slice(start,end+12),ctx);
   const click=()=>list.click({target:{closest:q=>q==='[data-meal]'?{dataset:{meal:'test',action:'favorite'}}:null}});
   click();
   assert.equal(events.pop()[0],'Recette ajoutée aux favoris');

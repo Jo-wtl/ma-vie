@@ -2,7 +2,9 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const html=require('node:fs').readFileSync(require.resolve('../index.html'),'utf8');
-const code=html.slice(html.indexOf('/* Icônes Lucide'),html.indexOf("if('serviceWorker' in navigator"));
+const source=name=>require('node:fs').readFileSync(require.resolve('../'+name+'.js'),'utf8');
+const code=source('ui').split('const dlg=')[0]+source('today').replace(/^import .*$/gm,'').replace('export const','const');
+const cook=source('cook').replace('export function','function');
 function app(records={}){
   const nodes={},clock={date:'2027-01-03'},writes={...records};
   class Clock extends Date{constructor(...a){super(...(a.length?a:[clock.date+'T12:00:00']))}}
@@ -12,16 +14,17 @@ function app(records={}){
       value:'',addEventListener(k,f){this[k]=f},insertAdjacentHTML(_,s){this.innerHTML+=s},
       showModal(){this.open=true},close(){this.open=false}};
   }
-  const window={scrollTo(){},maVieAccount:{snapshot:()=>writes,write(k,v){writes[k]=v}}};
-  const ctx=vm.createContext({window,location:{hash:''},navigator:{clipboard:{writeText(v){clock.csv=v}}},
+  const window={scrollTo(){}};
+  const account={snapshot:()=>writes,write(k,v){writes[k]=v}};
+  const ctx=vm.createContext({window,account,notify(){},location:{hash:''},navigator:{clipboard:{writeText(v){clock.csv=v}}},
     document:{getElementById:el,querySelectorAll:()=>[],querySelector:s=>el('.'+s),addEventListener(){}},
     Date:Clock,addEventListener(){},setInterval(){},confirm:()=>true});
   vm.runInContext(code,ctx);
   const click=food=>el('food').click({target:{closest:()=>({dataset:{food}})}});
-  return {el,click,clock,writes,window,run:s=>vm.runInContext(s,ctx)};
+  return {el,click,clock,writes,markCooked:vm.runInContext('markCooked',ctx),run:s=>vm.runInContext(s,ctx)};
 }
 test('Stock du dimanche au mardi, cumul, correction et limite à zéro',()=>{
-  const {el,click,clock,run,window}=app();
+  const {el,click,clock,run,markCooked}=app();
   click('prep');el('qty').value='5';el('prep-form').submit({preventDefault(){}});
   assert.equal(run('stock()'),5);
   assert.match(el('meals-ring').innerHTML,/premier repas/);
@@ -30,7 +33,7 @@ test('Stock du dimanche au mardi, cumul, correction et limite à zéro',()=>{
   clock.date='2027-01-05';click('eat');click('eat');click('eat');
   assert.equal(run('stock()'),0);assert.equal(run('day(today).eaten'),2);
   click('undo');assert.equal(run('stock()'),1);
-  window.maVieMarkCooked(4);assert.equal(run('stock()'),5);
+  markCooked(4);assert.equal(run('stock()'),5);
   click('correct');assert.equal(run('stock()'),4);
 });
 test('Plusieurs plaisirs par jour, correction et nouvelle semaine le lundi',()=>{
@@ -48,7 +51,7 @@ test('CSV ancien, nouveaux compteurs, graphique énergie et restauration',async(
   const a=app();
   a.el('imp').value='2027-01-03;0;0;;0;1;1;good';a.el('impgo').click();
   assert.equal(a.run('stock()'),0);assert.match(a.el('en').innerHTML,/Bonne<b>1/);
-  a.click('plus');a.window.maVieMarkCooked(5);a.click('eat');
+  a.click('plus');a.markCooked(5);a.click('eat');
   await a.el('csv').click();
   const b=app();b.el('imp').value=a.clock.csv;b.el('impgo').click();
   assert.equal(b.run('stock()'),4);assert.equal(b.run('day(today).pleasure'),2);
@@ -86,11 +89,11 @@ test('La quantité choisie reste un aperçu jusqu’à la validation',()=>{
   assert.equal(run('stock()'),3);
 });
 test('Recette prévue pour quatre, trois portions ajoutées une seule fois',()=>{
-  const {el,window,run}=app();
+  const {el,markCooked,run}=app();
   const session={portions:4,recipe:{title:'Test',steps:[],ingredients:[]},step:0};
-  const ctx=vm.createContext({$:el,session,window,dlg:{addEventListener(){}},persistCook(){},tickCook(){},stopAwake(){}});
-  const start=html.indexOf('function renderCook()');
-  vm.runInContext(html.slice(start,html.indexOf("$('cook-minutes').addEventListener",start)),ctx);
+  const ctx=vm.createContext({$:el,session,markCooked,dlg:{addEventListener(){}},persistCook(){},tickCook(){},stopAwake(){}});
+  const start=cook.indexOf('function renderCook()');
+  vm.runInContext(cook.slice(start,cook.indexOf("$('cook-minutes').addEventListener",start)),ctx);
   ctx.renderCook();
   assert.equal(el('cook-qty').value,4);
   el('yield-minus').onclick();
