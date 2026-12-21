@@ -43,24 +43,34 @@ function server(){
       Object.assign(row,body);
       return ok([row]);
     }
-    return ok([...rows].filter(([k])=>k.startsWith(prefix)).map(([,row])=>row));
+    let list=[...rows].filter(([k])=>k.startsWith(prefix)).map(([,row])=>row);
+    if(q.has('or')){
+      assert.equal(q.get('or'),'(data->>medication.is.null,data->>medication.eq.false)');
+      assert.equal(q.get('data->>medicationTime'),'is.null');
+      list=list.filter(row=>!row.data.medication&&row.data.medicationTime==null);
+    }
+    if(q.get('select')==='user_id,log_date,updated_at'){
+      list=list.map(({user_id,log_date,updated_at})=>({user_id,log_date,updated_at}));
+    }
+    return ok(list);
   }
   return {rows,fetch,calls};
 }
 function device(db){
   const localStorage=new Store(),sessionStorage=new Store();
-  function open(){
+  function open(confirm=()=>true,search=""){
     const nodes={},timers=new Map(),events={};
     const $=id=>{
       assert.ok(html.includes('id="'+id+'"'),id);
-      return nodes[id]??={value:'',elements:[],dataset:{},addEventListener(k,fn){this[k]=fn}};
+      return nodes[id]??={value:'',elements:[],focus(){},reportValidity(){return !!this.value},reset(){},dataset:{},addEventListener(k,fn){this[k]=fn}};
     };
     const navigator={onLine:true};
     const window={addEventListener:(k,fn)=>events[k]=fn,dispatchEvent(){},
       URL:{createObjectURL(blob){window.exported=blob;return 'blob:test'}}};
     const account=vm.runInNewContext(code,{$,notify(){},document:{body:{},getElementById:$,addEventListener(){},createElement:()=>({click(){}})},
       navigator,window,localStorage,sessionStorage,fetch:db.fetch,crypto,Blob,AbortController,
-      location:{reload(){}},CustomEvent:class{},confirm:()=>true,TypeError,
+      URLSearchParams,TextEncoder,btoa,history:{replaceState(a,b,path){window.path=path}},
+      location:{origin:'https://example.org',pathname:'/ma-vie/',search,reload(){}},CustomEvent:class{},confirm,TypeError,
       setTimeout(fn,ms){timers.set(fn,ms);return fn},clearTimeout(fn){timers.delete(fn)}});
     return {$,navigator,events,window,account,
       async tick(){
@@ -217,4 +227,127 @@ test('Le PATCH suivant utilise la date du serveur même avec des microsecondes',
   }
   assert.equal(n,2);
   assert.equal(db.rows.get('alice/daily_logs/2026-01-01').data.waterMl,750);
+});
+test('Effacement facultatif hors ligne, limité au compte, avec annulation et onglet ouvert',async()=>{
+  const db=server(),d=device(db);
+  d.open().account.write(day,{waterMl:250});
+  const b=await d.open().login('bob');
+  b.account.write(day,{waterMl:500});
+  b.$('cloud-logout').click();
+  const a=await d.open().login('alice',true);
+  a.account.write(day,{waterMl:750});
+  await a.$('cloud-upload').click();
+  a.auto();
+  a.account.write('mavie-meals-v1',{favorites:{}});
+  a.account.write('mavie:settings',{firstName:'Alice'});
+  a.account.write('mavie-cooking-v1',{step:1});
+  let message;
+  const cancel=d.open(text=>{message=text;return false});
+  cancel.$('cloud-erase').checked=true;
+  cancel.$('cloud-logout').click();
+  assert.match(message,/non synchronisées/);
+  assert.equal(d.open().account.read(day).waterMl,750);
+  const old=d.open();
+  a.navigator.onLine=false;
+  a.$('cloud-erase').checked=true;
+  a.$('cloud-logout').click();
+  assert.throws(()=>old.account.write(day,{}));
+  assert.equal(d.open().account.read(day).waterMl,250);
+  assert.equal([...d.localStorage.keys()].some(k=>k.startsWith('ma-vie.profile.alice.')),false);
+  assert.equal(db.rows.size,1);
+  const restored=await d.open().login('alice');
+  assert.equal(restored.account.read(day),null);
+  await restored.$('cloud-download').click();
+  assert.equal(restored.account.read(day).waterMl,750);
+  restored.$('cloud-logout').click();
+  assert.equal((await d.open().login('bob')).account.read(day).waterMl,500);
+});
+test('Lien de récupération PKCE, confirmation et session éphémère séparée',async()=>{
+  const requests=[];
+  const db={async fetch(url,options){
+    requests.push({url:new URL(url),...options,body:options.body&&JSON.parse(options.body)});
+    const result=url.includes('grant_type=pkce')?{access_token:'temporary',refresh_token:'unused'}:{};
+    return {ok:true,text:async()=>JSON.stringify(result)};
+  }};
+  const d=device(db),guest=d.open();
+  guest.$('cloud-email').value='test@example.org';
+  await guest.$('cloud-forgot').click();
+  assert.equal(requests[0].url.searchParams.get('redirect_to'),'https://example.org/ma-vie/');
+  assert.equal(requests[0].body.code_challenge_method,'s256');
+  const callback=d.open(undefined,'?code=example');
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(callback.window.path,'/ma-vie/#reglages');
+  assert.equal(requests[1].body.auth_code,'example');
+  const hash=require('node:crypto').createHash('sha256').update(requests[1].body.code_verifier).digest('base64url');
+  assert.equal(requests[0].body.code_challenge,hash);
+  assert.equal(callback.$('cloud-reset').hidden,false);
+  callback.$('reset-password').value='fictif-test';
+  const submit=()=>callback.$('cloud-reset').submit({preventDefault(){}});
+  await submit();
+  assert.equal(requests.length,2);
+  callback.$('reset-confirm').value='fictif-test';
+  await submit();
+  assert.equal(requests[2].method,'PUT');
+  assert.equal(requests[2].headers.Authorization,'Bearer temporary');
+  assert.equal(requests[3].url.pathname,'/auth/v1/logout');
+  assert.equal(callback.$('cloud-reset').hidden,true);
+  assert.equal(d.localStorage.size+d.sessionStorage.size,0);
+});
+test('Un lien sans demande locale ne connecte personne',()=>{
+  const db=server(),d=device(db);
+  const a=d.open(undefined,'?code=autre');
+  assert.equal(a.account.connected,false);
+  assert.equal(db.calls.length,0);
+  assert.match(a.$('cloud-status').textContent,/Lien inutilisable/);
+});
+test('Accord par profil, anciennes prises masquées, retrait et synchro partielle',async()=>{
+  const db=server(),d=device(db);
+  const a=await d.open().login('alice');
+  assert.equal(a.account.medicationEnabled(),false);
+  a.account.write(day,{waterMl:250,medication:true,medicationTime:'08:15'});
+  assert.equal(a.account.read(day).medication,undefined);
+  a.account.setMedication(true);
+  a.account.write(day,{waterMl:250,medication:true,medicationTime:'08:15'});
+  await a.$('cloud-upload').click();
+  assert.equal(d.open().account.medicationEnabled(),true);
+  a.account.setMedication(false);
+  assert.equal(a.account.snapshot()[day].medicationTime,undefined);
+  a.account.write(day,{waterMl:500});
+  a.account.write('mavie:d2026-01-02',{waterMl:250});
+  await a.$('cloud-upload').click();
+  assert.equal(db.rows.size,2);
+  assert.equal(db.calls.includes('PATCH'),false);
+  assert.match(a.$('cloud-status').textContent,/partielle/);
+  const second=await device(db).open().login('alice');
+  await second.$('cloud-download').click();
+  assert.equal(second.account.read(day),null);
+  a.account.setMedication(true);
+  assert.equal(a.account.read(day).medicationTime,'08:15');
+  a.$('cloud-logout').click();
+  assert.equal((await d.open().login('bob')).account.medicationEnabled(),false);
+});
+test('Compte conservé en cas de refus et profil effacé seulement après réponse positive',async()=>{
+  const db=server(),d=device(db);
+  const a=await d.open().login('alice');
+  a.account.setMedication(true);
+  a.account.write(day,{waterMl:250});
+  let allowed=false;
+  db.fetch=async (url,options)=>{
+    assert.match(url,/functions\/v1\/delete-account$/);
+    assert.equal(options.headers.Authorization,'Bearer alice');
+    assert.equal(JSON.parse(options.body).user_id,undefined);
+    return {ok:allowed,status:allowed?200:403,text:async()=>JSON.stringify({deleted:allowed})};
+  };
+  const page=d.open();
+  const submit=()=>{
+    page.$('delete-password').value='fictif';
+    return page.$('delete-form').submit({preventDefault(){}});
+  };
+  await submit();
+  assert.equal(page.$('delete-password').value,'');
+  assert.equal(d.open().account.read(day).waterMl,250);
+  allowed=true;
+  await submit();
+  assert.equal(d.open().account.connected,false);
+  assert.equal([...d.localStorage.keys()].some(k=>k.startsWith('ma-vie.profile.alice.')),false);
 });

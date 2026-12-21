@@ -399,3 +399,17 @@ nav a:active{scale:.95}
 .shopping-copy{margin-top:16px}
 .rt .routine-bottom{align-items:flex-end}
 .habit-label{display:flex;align-items:center;gap:8px}
+
+.account-exit{display:grid;gap:12px;border-top:1px solid var(--line);margin-top:12px;padding-top:16px}
+.cloud-panel .cloud-option input{width:21px}
+.account-exit p{font-size:14px;line-height:1.45}
+.account-exit:has(:checked) button{color:#ffb5a1}
+
+.privacy-choice{margin-top:16px}
+.privacy-choice h2{font-size:19px;margin:0}
+.privacy-choice p,.delete-profile p{color:var(--mute);line-height:1.5;font-size:15px;margin:12px 0}
+.privacy-choice .btn{width:100%}
+.privacy-choice #med-state{margin-bottom:0;color:var(--ink)}
+.delete-profile summary{cursor:pointer;line-height:1.5;padding:12px 0}
+.delete-profile summary,#delete-form button[type=submit]{color:#ffb5a1}
+#delete-form button{white-space:normal;height:auto;padding:12px}

@@ -11,5 +11,6 @@ export default [
   },
   {files:['*.js'],languageOptions:{globals:globals.browser}},
   {files:['sw.js'],languageOptions:{globals:globals.serviceworker,sourceType:'script'}},
+  {files:['supabase/functions/**/*.js'],languageOptions:{globals:globals.worker}},
   {files:['tests/**/*.cjs','scripts/**/*.mjs'],languageOptions:{globals:globals.node}}
 ];

@@ -15,7 +15,8 @@ function app(records={}){
       showModal(){this.open=true},close(){this.open=false}};
   }
   const window={scrollTo(){}};
-  const account={snapshot:()=>writes,write(k,v){writes[k]=v}};
+  let consent=false;
+  const account={medicationEnabled:()=>consent,setMedication:v=>{consent=v},snapshot:()=>writes,write(k,v){writes[k]=v}};
   const ctx=vm.createContext({window,account,notify(){},location:{hash:''},navigator:{clipboard:{writeText(v){clock.csv=v}}},
     document:{getElementById:el,querySelectorAll:()=>[],querySelector:s=>el('.'+s),addEventListener(){}},
     Date:Clock,addEventListener(){},setInterval(){},confirm:()=>true});
@@ -103,4 +104,20 @@ test('Recette prévue pour quatre, trois portions ajoutées une seule fois',()=>
   assert.equal(run('stock()'),3);
   assert.equal(session.portions,4);
   assert.ok(el('cook-done').disabled);
+});
+test('Médicament désactivé au départ, activable et révocable, import et export filtrés',async()=>{
+  const {el,run,clock}=app();
+  assert.doesNotMatch(el('routines').innerHTML,/Médicament/);
+  assert.equal(el('med-reminder').hidden,true);
+  el('imp').value='2027-01-03;0;1;08:15;250;0;0;good';
+  el('impgo').click();
+  assert.equal(run('day(today).medicationTime'),undefined);
+  el('med-choice').click();
+  assert.match(el('routines').innerHTML,/Médicament/);
+  el('routines').click({target:{closest:()=>({dataset:{k:'medication'}})}});
+  assert.equal(run('day(today).medicationTime'),'12:00');
+  el('med-choice').click();
+  assert.doesNotMatch(el('routines').innerHTML,/Médicament/);
+  await el('csv').click();
+  assert.doesNotMatch(clock.csv,/12:00/);
 });

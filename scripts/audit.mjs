@@ -50,9 +50,15 @@ try {
     console.log(view,JSON.stringify(results));
     if (results.length) process.exitCode=1;
   }
+  // Le choix est explicite et peut être retiré même sans réseau.
+  const medication=page.locator('#routines [data-k="medication"]');
+  assert.equal(await medication.count(),0);
+  await page.locator('#med-choice').click();
+  assert.equal(await medication.count(),1);
   // Un premier chargement en ligne doit suffire pour réouvrir le journal hors ligne.
   await page.evaluate(()=>{globalThis.location.hash='aujourdhui'});
   await page.locator('#wateradd').click();
+  await medication.click();
   const amount=await page.locator('#wml').textContent();
   assert.match(amount,/0,25/);
   await page.waitForFunction(()=>!!globalThis.navigator.serviceWorker.controller);
@@ -61,7 +67,13 @@ try {
   await page.locator('#wateradd').waitFor();
   assert.equal(await page.locator('#wml').textContent(),amount);
   await page.locator('#meal-list .meal-card').first().waitFor({state:'attached'});
-  console.log('Rechargement hors ligne validé');
+  await medication.waitFor();
+  assert.equal(await medication.getAttribute('aria-pressed'),'true');
+  await page.evaluate(()=>{globalThis.location.hash='reglages'});
+  await page.locator('#med-choice').click();
+  assert.equal(await medication.count(),0);
+  assert.equal(await page.locator('#med-reminder').isVisible(),false);
+  console.log('Rechargement hors ligne et retrait du consentement validés');
   assert.deepEqual(errors,[]);
   assert.deepEqual(await page.evaluate(()=>globalThis.cspErrors),[]);
 } finally {
