@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://bsytqcwylyxkmginvvju.supabase.co; img-src 'self' https://images.pexels.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="stylesheet" href="./app.css">
 <script type="module" src="./meals.js"></script>
@@ -112,6 +113,16 @@
       <input id="cloud-password" type="password" autocomplete="current-password" required>
       <label class="cloud-option"><input id="cloud-remember" type="checkbox">Rester connecté sur cet appareil personnel</label>
       <button class="btn" type="submit">Se connecter</button>
+      <button class="btn ghost" type="button" id="cloud-forgot" aria-describedby="forgot-help">Mot de passe oublié ?</button>
+      <p class="mute" id="forgot-help">Saisis ton e-mail puis demande un lien. Pour ouvrir le lien sur iPhone, fais ta demande dans Safari.</p>
+    </form>
+    <form id="cloud-reset" method="post" hidden>
+      <label for="reset-password">Nouveau mot de passe</label>
+      <input id="reset-password" type="password" autocomplete="new-password" required>
+      <label for="reset-confirm">Confirme ton mot de passe</label>
+      <input id="reset-confirm" type="password" autocomplete="new-password" required>
+      <button class="btn" type="submit">Modifier mon mot de passe</button>
+      <button class="btn ghost" type="button" id="reset-cancel">Annuler</button>
     </form>
     <div id="cloud-controls" hidden>
       <p id="cloud-user"></p>
@@ -123,7 +134,11 @@
       <p class="mute">Envoie et récupère les changements de ce compte à l’ouverture et au retour en ligne.</p>
       <button class="btn" id="cloud-upload">Sauvegarder vers le cloud</button>
       <button class="btn ghost" id="cloud-download">Récupérer les données du cloud</button>
-      <button class="btn ghost" id="cloud-logout">Déconnexion</button>
+      <div class="account-exit">
+        <label class="cloud-option"><input id="cloud-erase" type="checkbox" autocomplete="off" aria-describedby="erase-hint">Effacer les données de cet appareil à la déconnexion</label>
+        <p id="erase-hint" class="mute">Seule la copie de ce profil dans ce navigateur sera effacée. Le cloud, le mode local et les autres profils seront conservés.</p>
+        <button class="btn ghost" id="cloud-logout">Déconnexion</button>
+      </div>
     </div>
     <button class="btn ghost" id="cloud-export">Exporter une sauvegarde complète</button>
     <p class="mute" id="cloud-status" role="status">Mode local.</p>

@@ -44,6 +44,7 @@ test('Installation et rechargement hors ligne sous /ma-vie/ avec cache simulé',
   assert.equal(await pending,key('index.html'));
   events.fetch({request:{url:'https://example.supabase.co/rest/v1/daily_logs',method:'GET'},
     respondWith:()=>assert.fail('Les appels cloud doivent rester hors du cache')});
+  events.fetch({request:{url:base+'?code=example',method:'GET'},respondWith:()=>assert.fail('Lien privé mis en cache')});
 });
 
 test('Chargement réel des modules avec DOM simulé, quatre vues et démarrage de la cuisine',async t=>{

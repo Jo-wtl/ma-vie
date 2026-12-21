@@ -399,3 +399,8 @@ nav a:active{scale:.95}
 .shopping-copy{margin-top:16px}
 .rt .routine-bottom{align-items:flex-end}
 .habit-label{display:flex;align-items:center;gap:8px}
+
+.account-exit{display:grid;gap:12px;border-top:1px solid var(--line);margin-top:12px;padding-top:16px}
+.cloud-panel .cloud-option input{width:21px}
+.account-exit p{font-size:14px;line-height:1.45}
+.account-exit:has(:checked) button{color:#ffb5a1}

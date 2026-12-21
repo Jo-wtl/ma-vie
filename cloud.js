@@ -9,12 +9,19 @@ const authKey='ma-vie.auth.v1';
 const readJSON=(storage,key)=>JSON.parse(storage.getItem(key)||'null');
 const authStore=sessionStorage.getItem(authKey)?sessionStorage:localStorage;
 const auth=()=>readJSON(authStore,authKey);
+// Une autre fenêtre peut avoir une session temporaire du même profil.
+const epochKey=id=>'ma-vie.logout.'+id;
+const generation=id=>localStorage.getItem(epochKey(id))||'';
+function stale(session){
+  return session?.id && (session.generation||'')!==generation(session.id);
+}
+if(stale(auth()))authStore.removeItem(authKey);
 const initial=auth();
 const uid=initial?.id;
 const prefix=uid?'ma-vie.profile.'+uid+'.':'';
 const autoKey=prefix+'auto';
 const automatic=()=>!!uid&&localStorage.getItem(autoKey)==='1';
-const active=()=>auth()?.id===uid&&auth()?.login===initial?.login;
+const active=()=>auth()?.id===uid&&auth()?.login===initial?.login&&!stale(initial);
 const closed={closed:true};
 const entry=k=>readJSON(localStorage,prefix+k);
 const isObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -79,12 +86,14 @@ function refreshView(changes){
   if(changes.length)window.dispatchEvent(new CustomEvent('mavie-refresh',{detail:changes}));
 }
 function updateUI(){
-  $('cloud-login').hidden=!!uid;
+  $('cloud-login').hidden=!!uid||!!recoveryToken;
   $('cloud-controls').hidden=!uid;
   $('cloud-user').textContent=uid?'Compte connecté · '+(authStore===localStorage?'appareil personnel':'session temporaire'):'';
   $('cloud-auto').checked=automatic();
   for(const id of ['cloud-upload','cloud-download','use-cloud','use-local','cloud-auto'])$(id).disabled=busy;
-  for(const el of $('cloud-login').elements)el.disabled=busy;
+  for(const id of ['cloud-login','cloud-reset']){
+    for(const el of $(id).elements)el.disabled=busy;
+  }
 }
 async function request(path,{method='GET',body,token}={}){
   const controller=new AbortController();
@@ -106,7 +115,7 @@ async function request(path,{method='GET',body,token}={}){
 function credentials(result,login){
   if(!result?.user?.id||!result.access_token||!result.refresh_token||!(result.expires_in>0))
     throw Error('Connexion non valide.');
-  return {login,id:result.user.id,access:result.access_token,refresh:result.refresh_token,expires:Date.now()+result.expires_in*1000};
+  return {login,generation:generation(result.user.id),id:result.user.id,access:result.access_token,refresh:result.refresh_token,expires:Date.now()+result.expires_in*1000};
 }
 async function token(){
   if(!uid||!active())throw Error('Session terminée.');
@@ -237,8 +246,105 @@ async function run(fn){
     if(again){again=false;schedule(900)}
   }
 }
+// Le lien revient avec un code à usage unique. La session de récupération
+// ne devient jamais la session de l'application.
+const recoveryKey='ma-vie.recovery.v1';
+let recoveryToken='';
+const base64url=bytes=>btoa(String.fromCharCode(...bytes))
+  .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+$('cloud-forgot').addEventListener('click',()=>{
+  const input=$('cloud-email');
+  if(uid||!active()||!input.reportValidity())return;
+  const email=input.value.trim();
+  $('cloud-password').value='';
+  return run(async()=>{
+    const verifier=base64url(crypto.getRandomValues(new Uint8Array(32)));
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+    const redirect=location.origin+location.pathname;
+    localStorage.setItem(recoveryKey,JSON.stringify({verifier,created:Date.now()}));
+    try{
+      await request('/auth/v1/recover?redirect_to='+encode(redirect),{
+        method:'POST',body:{email,code_challenge:base64url(new Uint8Array(digest)),code_challenge_method:'s256'}
+      });
+    }catch(error){
+      localStorage.removeItem(recoveryKey);
+      if(error.code===429)throw Error('Patiente avant de demander un autre lien.');
+      throw Error('Envoi impossible. Vérifie ta connexion et réessaie.');
+    }
+    status('Si un compte correspond à cette adresse, tu recevras un lien. Ouvre-le dans ce même navigateur.','ok');
+  });
+});
+function closeRecovery(){
+  const token=recoveryToken;
+  recoveryToken='';
+  $('cloud-reset').reset();
+  $('cloud-reset').hidden=true;
+  $('cloud-login').hidden=!!uid;
+  if(token)request('/auth/v1/logout?scope=local',{method:'POST',token}).catch(()=>{});
+}
+function resumeRecovery(){
+  const params=new URLSearchParams(location.search);
+  const code=params.get('code');
+  const failed=params.has('error')||/^#error=/.test(location.hash);
+  let pending;
+  try{pending=readJSON(localStorage,recoveryKey)}catch{return}
+  if(pending&&Date.now()-pending.created>3600000){
+    localStorage.removeItem(recoveryKey);
+    pending=null;
+  }
+  if(!code&&!failed)return;
+  history.replaceState(null,'',location.pathname+'#reglages');
+  if(uid||!pending?.verifier||failed){
+    status('Lien inutilisable. Demande un nouveau lien depuis le navigateur où tu ouvriras ton e-mail, en étant déconnecté.','error',true);
+    return;
+  }
+  return run(async()=>{
+    status('Vérification du lien…');
+    try{
+      const data=await request('/auth/v1/token?grant_type=pkce',{
+        method:'POST',body:{auth_code:code,code_verifier:pending.verifier}
+      });
+      if(!data?.access_token||!active())throw Error();
+      localStorage.removeItem(recoveryKey);
+      recoveryToken=data.access_token;
+      $('cloud-login').hidden=true;
+      $('cloud-reset').hidden=false;
+      $('reset-password').focus();
+      status('Choisis ton nouveau mot de passe.');
+    }catch{
+      status('Impossible de vérifier le lien. Vérifie ta connexion ou demande un nouveau lien.','error',true);
+    }
+  });
+}
+$('reset-cancel').addEventListener('click',()=>{
+  if(!busy){closeRecovery();status('Modification annulée.')}
+});
+$('cloud-reset').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!recoveryToken||uid||!active()||busy)return;
+  const password=$('reset-password').value;
+  if(!password||password!==$('reset-confirm').value){
+    status('Les deux mots de passe doivent être identiques.','error',true);
+    return;
+  }
+  return run(async()=>{
+    try{
+      await request('/auth/v1/user',{method:'PUT',token:recoveryToken,body:{password}});
+    }catch(error){
+      if([401,403].includes(error.code)){
+        closeRecovery();
+        status('Lien expiré. Demande un nouveau lien.','error',true);
+      }else status('Modification non confirmée. Vérifie ta connexion et choisis un mot de passe différent et suffisamment long.','error',true);
+      return;
+    }
+    closeRecovery();
+    status('Mot de passe modifié. Connecte-toi avec ton nouveau mot de passe.','ok',true);
+  });
+});
+
 $('cloud-login').addEventListener('submit',e=>{
   e.preventDefault();
+  if(uid||recoveryToken||!active())return;
   const email=$('cloud-email').value.trim(),password=$('cloud-password').value;
   const remember=$('cloud-remember').checked;
   $('cloud-password').value='';
@@ -251,15 +357,44 @@ $('cloud-login').addEventListener('submit',e=>{
     location.reload();
   });
 });
-$('cloud-logout').addEventListener('click',()=>{
-  if(!uid||!active())return;
+function eraseProfile(){
+  // Invalide aussi les onglets ouverts avant de retirer les données.
+  localStorage.setItem(epochKey(uid),crypto.randomUUID());
+  for(const store of [sessionStorage,localStorage]){
+    if(readJSON(store,authKey)?.id===uid)store.removeItem(authKey);
+  }
+  for(const k of keys())localStorage.removeItem(prefix+k);
+  localStorage.removeItem(autoKey);
+  localStorage.removeItem(lastKey);
+}
+function signOut(erase){
   const current=auth();
+  try{
+    if(erase)eraseProfile();
+    else authStore.removeItem(authKey);
+  }catch{
+    alert('Impossible de terminer la déconnexion. Vérifie le stockage de ce navigateur.');
+    location.reload();
+    return;
+  }
   document.body.hidden=true;
   clearTimeout(timer);
-  authStore.removeItem(authKey);
   fetch(URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+current.access},
     keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
   location.reload();
+}
+$('cloud-erase').addEventListener('change',()=>{
+  $('cloud-logout').textContent=$('cloud-erase').checked?'Effacer et me déconnecter':'Déconnexion';
+});
+$('cloud-logout').addEventListener('click',()=>{
+  if(!uid||!active())return;
+  const erase=$('cloud-erase').checked;
+  if(erase){
+    const pending=keys().some(k=>entry(k)?.dirty);
+    const warning=pending?'Des modifications non synchronisées seront perdues définitivement. Annule pour les sauvegarder avant de continuer.\n\n':'';
+    if(!confirm(warning+'Effacer ce profil dans ce navigateur et se déconnecter ? Les données du cloud seront conservées.'))return;
+  }
+  signOut(erase);
 });
 $('cloud-auto').addEventListener('change',()=>{
   if(!uid||!active())return;
@@ -310,3 +445,4 @@ if(uid){
   status(automatic()?'Synchronisation en attente…':'Compte connecté · synchronisation manuelle.');
   schedule(400);
 }
+resumeRecovery();
