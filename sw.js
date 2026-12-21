@@ -1,5 +1,5 @@
 // Ma Vie : garde l'app disponible hors ligne. Changer VERSION à chaque mise à jour.
-const VERSION = 'ma-vie-301-release-1';
+const VERSION = 'ma-vie-301-portions-3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'recettes.json', 'cloud.js?v=6'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

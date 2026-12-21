@@ -70,3 +70,34 @@ test('Courbe d’eau : valeurs manquantes, repère, moyenne et navigation',()=>{
   assert.match(graph.innerHTML,/Ajoute un verre/);
   assert.doesNotMatch(graph.innerHTML,/NaN|Infinity/);
 });
+test('La quantité choisie reste un aperçu jusqu’à la validation',()=>{
+  const {el,click,run}=app();
+  click('prep');
+  assert.equal(el('qty').value,'1');
+  el('qty-options').click({target:{dataset:{qty:'4'}}});
+  el('qty-minus').onclick();
+  assert.match(el('qty-preview').textContent,/0 → 3 portions/);
+  assert.equal(run('stock()'),0);
+  el('prep-form').submit({preventDefault(){}});
+  assert.equal(run('stock()'),3);
+  click('prep');
+  assert.equal(el('qty').value,'1');
+  el('prep-close').onclick();
+  assert.equal(run('stock()'),3);
+});
+test('Recette prévue pour quatre, trois portions ajoutées une seule fois',()=>{
+  const {el,window,run}=app();
+  const session={portions:4,recipe:{title:'Test',steps:[],ingredients:[]},step:0};
+  const ctx=vm.createContext({$:el,session,window,dlg:{addEventListener(){}},persistCook(){},tickCook(){},stopAwake(){}});
+  const start=html.indexOf('function renderCook()');
+  vm.runInContext(html.slice(start,html.indexOf("$('cook-minutes').addEventListener",start)),ctx);
+  ctx.renderCook();
+  assert.equal(el('cook-qty').value,4);
+  el('yield-minus').onclick();
+  assert.equal(run('stock()'),0);
+  el('cook-done').click();
+  el('cook-done').click();
+  assert.equal(run('stock()'),3);
+  assert.equal(session.portions,4);
+  assert.ok(el('cook-done').disabled);
+});
