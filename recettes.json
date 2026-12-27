@@ -1,270 +1,140 @@
 {
-  "version": 3,
+  "version": 4,
   "recipes": [
     {
-      "id": "saumon-orange",
-      "title": "Saumon rôti à l’orange et au fenouil",
-      "cuisine": "Française",
-      "minutes": 35,
-      "servings": 1,
-      "ingredients": [
-        {
-          "name": "Pavé de saumon nature",
-          "quantity": 150,
-          "unit": "g"
-        },
-        {
-          "name": "Fenouil",
-          "quantity": 150,
-          "unit": "g"
-        },
-        {
-          "name": "Carotte",
-          "quantity": 120,
-          "unit": "g"
-        },
-        {
-          "name": "Orange",
-          "quantity": 0.5,
-          "unit": "pièce"
-        },
-        {
-          "name": "Huile d’olive",
-          "quantity": 1,
-          "unit": "c. à soupe"
-        },
-        {
-          "name": "Thym",
-          "quantity": 1,
-          "unit": "branche"
-        }
-      ],
-      "steps": [
-        "Préchauffer le four à 200 °C. Laver les légumes et l’orange.",
-        "Émincer le fenouil et détailler la carotte en rondelles de 3 mm.",
-        "Mélanger avec l’huile et le thym effeuillé. Étaler sur une plaque et enfourner 12 min.",
-        "Retourner les légumes et poser le saumon au centre, peau dessous.",
-        "Presser l’orange sur le poisson et poursuivre la cuisson 12 à 15 min, jusqu’à ce que la chair soit opaque et se détache facilement.",
-        "Arroser de jus de cuisson au moment de servir."
-      ],
-      "prepMinutes": 10,
-      "cookMinutes": 25,
-      "difficulty": "Facile",
-      "description": "Des bords caramélisés, un cœur tendre et un jus d’orange au thym.",
-      "tip": "Garder les pluches du fenouil pour le dressage.",
-      "alternative": "Remplacer le saumon par un pavé de truite de même épaisseur.",
-      "storage": "Réfrigérer dans l’heure en boîte peu profonde à 4 °C maximum. Consommer sous 24 h.",
-      "image": "https://images.pexels.com/photos/14537687/pexels-photo-14537687.jpeg?auto=compress&cs=tinysrgb&w=900",
-      "imageSource": "https://www.pexels.com/photo/dish-with-baked-salmon-and-vegetables-14537687/"
-    },
-    {
-      "id": "penne-poireau",
-      "title": "Penne crémeuses aux poireaux et petits pois",
-      "cuisine": "Italienne",
-      "minutes": 25,
-      "servings": 1,
-      "ingredients": [
-        {
-          "name": "Penne",
-          "quantity": 90,
-          "unit": "g"
-        },
-        {
-          "name": "Blanc de poireau",
-          "quantity": 120,
-          "unit": "g"
-        },
-        {
-          "name": "Petits pois surgelés nature",
-          "quantity": 70,
-          "unit": "g"
-        },
-        {
-          "name": "Crème liquide",
-          "quantity": 40,
-          "unit": "ml"
-        },
-        {
-          "name": "Huile d’olive",
-          "quantity": 1,
-          "unit": "c. à café"
-        },
-        {
-          "name": "Poivre noir",
-          "quantity": 2,
-          "unit": "tours"
-        }
-      ],
-      "steps": [
-        "Mettre une casserole d’eau à chauffer. Fendre le poireau, rincer entre les feuilles et émincer.",
-        "Faire suer le poireau dans l’huile 10 min à feu doux à couvert, avec un peu d’eau.",
-        "En parallèle, cuire les penne dans l’eau bouillante selon le paquet.",
-        "Ajouter les petits pois aux poireaux et cuire 5 min à couvert, ou selon le paquet.",
-        "Réserver un peu d’eau de cuisson et égoutter les pâtes. Verser la crème sur les légumes et poivrer.",
-        "Mélanger avec les penne 1 min à feu doux. Détendre avec l’eau réservée si besoin."
-      ],
-      "prepMinutes": 5,
-      "cookMinutes": 20,
-      "difficulty": "Facile",
-      "description": "Une fondue de poireau qui se glisse dans les pâtes, relevée de poivre noir.",
-      "tip": "Écraser une cuillerée de petits pois dans la crème pour la colorer.",
-      "alternative": "Utiliser des fusilli à la place des penne.",
-      "storage": "Réfrigérer sous 2 h en boîte fermée à 4 °C maximum. Consommer sous 48 h.",
-      "image": "https://images.pexels.com/photos/31109620/pexels-photo-31109620.jpeg?auto=compress&cs=tinysrgb&w=900",
-      "imageSource": "https://www.pexels.com/photo/creamy-penne-pasta-with-vegetables-31109620/"
-    },
-    {
-      "id": "bol-haricots-noirs",
-      "title": "Bol mexicain aux haricots noirs et à l’avocat",
-      "cuisine": "Mexicaine",
-      "minutes": 25,
-      "servings": 1,
-      "ingredients": [
-        {
-          "name": "Riz basmati",
-          "quantity": 60,
-          "unit": "g"
-        },
-        {
-          "name": "Haricots noirs cuits sans sel ajouté",
-          "quantity": 120,
-          "unit": "g"
-        },
-        {
-          "name": "Avocat",
-          "quantity": 0.5,
-          "unit": "pièce"
-        },
-        {
-          "name": "Chou rouge",
-          "quantity": 60,
-          "unit": "g"
-        },
-        {
-          "name": "Citron vert",
-          "quantity": 0.5,
-          "unit": "pièce"
-        },
-        {
-          "name": "Cumin moulu",
-          "quantity": 0.5,
-          "unit": "c. à café"
-        },
-        {
-          "name": "Maïs nature sans sel ajouté",
-          "quantity": 50,
-          "unit": "g"
-        }
-      ],
-      "steps": [
-        "Rincer le riz et le cuire dans l’eau frémissante selon le paquet, environ 12 min.",
-        "Laver et émincer le chou très finement. Le masser 1 min avec la moitié du jus de citron vert.",
-        "Écraser l’avocat à la fourchette avec le reste du jus.",
-        "Rincer et égoutter les haricots et le maïs. Les réchauffer avec le cumin et un filet d’eau pendant 5 min à feu moyen.",
-        "Égoutter le riz et répartir les garnitures autour de l’avocat."
-      ],
-      "prepMinutes": 10,
-      "cookMinutes": 15,
-      "difficulty": "Facile",
-      "description": "Du riz chaud au cumin, du chou croquant et une crème d’avocat au citron vert.",
-      "tip": "Pour préparer ce bol à l’avance, écraser l’avocat juste avant de manger.",
-      "alternative": "Les haricots rouges nature conviennent aussi.",
-      "storage": "Réfrigérer dans l’heure en boîte peu profonde à 4 °C maximum. Consommer sous 24 h.",
-      "image": "https://images.pexels.com/photos/10696501/pexels-photo-10696501.jpeg?auto=compress&cs=tinysrgb&w=900",
-      "imageSource": "https://www.pexels.com/photo/meal-in-bowl-10696501/"
-    },
-    {
-      "id": "veloute-champignons",
-      "title": "Velouté de champignons aux noisettes",
+      "id": "20261227-cabillaud-panais",
+      "title": "Cabillaud citronné et écrasé de panais",
       "cuisine": "Française",
       "minutes": 30,
       "servings": 1,
       "ingredients": [
         {
-          "name": "Champignons de Paris",
-          "quantity": 220,
+          "name": "Cabillaud nature",
+          "quantity": 150,
           "unit": "g"
         },
         {
-          "name": "Pomme de terre",
-          "quantity": 100,
+          "name": "Panais",
+          "quantity": 200,
           "unit": "g"
         },
         {
-          "name": "Échalote",
-          "quantity": 1,
+          "name": "Beurre doux",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "name": "Citron",
+          "quantity": 0.5,
+          "unit": "pièce"
+        },
+        {
+          "name": "Persil",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Peler le panais et le couper en dés de 1 cm.",
+        "Cuire les dés dans l’eau frémissante 15 min.",
+        "Éponger le poisson et le déposer dans une poêle avec la moitié du beurre.",
+        "Cuire à feu moyen 4 à 5 min par face selon l’épaisseur, jusqu’à 63 °C à cœur.",
+        "Égoutter le panais et l’écraser avec le reste du beurre.",
+        "Presser le citron sur le poisson et parsemer de persil."
+      ],
+      "prepMinutes": 10,
+      "cookMinutes": 20,
+      "difficulty": "Facile",
+      "description": "Un poisson tendre sur une purée douce et citronnée.",
+      "tip": "Garder quelques dés entiers pour la texture.",
+      "alternative": "Remplacer le cabillaud par du colin.",
+      "storage": "Réfrigérer dans l’heure en boîte peu profonde à 4 °C maximum. Consommer sous 24 h et réchauffer à cœur si servi chaud."
+    },
+    {
+      "id": "20261227-risotto-courge",
+      "title": "Risotto de courge au romarin",
+      "cuisine": "Italienne",
+      "minutes": 38,
+      "servings": 1,
+      "ingredients": [
+        {
+          "name": "Riz arborio",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "Courge butternut",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "name": "Oignon",
+          "quantity": 0.5,
           "unit": "pièce"
         },
         {
           "name": "Eau",
-          "quantity": 250,
+          "quantity": 450,
           "unit": "ml"
-        },
-        {
-          "name": "Crème liquide",
-          "quantity": 30,
-          "unit": "ml"
-        },
-        {
-          "name": "Noisettes nature",
-          "quantity": 15,
-          "unit": "g"
         },
         {
           "name": "Huile d’olive",
           "quantity": 1,
           "unit": "c. à soupe"
+        },
+        {
+          "name": "Romarin",
+          "quantity": 1,
+          "unit": "branche"
+        },
+        {
+          "name": "Beurre doux",
+          "quantity": 10,
+          "unit": "g"
         }
       ],
       "steps": [
-        "Nettoyer et trancher les champignons. Ciseler l’échalote et couper la pomme de terre pelée en dés de 1 cm.",
-        "Concasser puis torréfier les noisettes 2 min à sec dans une casserole. Réserver.",
-        "Faire revenir dans l’huile l’échalote et les champignons 5 min à feu vif. Garder quelques lamelles pour servir.",
-        "Ajouter les dés et l’eau. Couvrir et laisser frémir 12 à 15 min, jusqu’à ce que les dés soient tendres.",
-        "Hors du feu, ajouter la crème puis mixer au mixeur plongeant jusqu’à obtenir un velouté lisse.",
-        "Déposer les lamelles réservées et les noisettes sur le velouté."
+        "Peler la courge et la couper en petits dés.",
+        "Chauffer l’eau dans une casserole.",
+        "Ciseler l’oignon et le faire revenir avec la courge et l’huile 5 min.",
+        "Ajouter le riz et remuer 2 min à feu moyen.",
+        "Verser l’eau chaude progressivement et remuer 18 à 20 min avec le romarin, jusqu’à ce que le riz soit tendre.",
+        "Retirer le romarin et incorporer le beurre hors du feu."
       ],
       "prepMinutes": 10,
-      "cookMinutes": 20,
+      "cookMinutes": 28,
       "difficulty": "Facile",
-      "description": "Des champignons bien dorés et quelques noisettes pour le croquant.",
-      "tip": "Utiliser une casserole large pour bien faire dorer les champignons.",
-      "alternative": "Remplacer les noisettes par des graines de courge nature.",
-      "storage": "Réfrigérer sous 2 h en boîte fermée à 4 °C maximum. Consommer sous 48 h.",
-      "image": "https://images.pexels.com/photos/5419036/pexels-photo-5419036.jpeg?auto=compress&cs=tinysrgb&w=900",
-      "imageSource": "https://www.pexels.com/photo/overhead-shot-of-mushroom-soup-5419036/"
+      "description": "Un riz fondant aux notes boisées de romarin.",
+      "tip": "Écraser quelques dés de courge pour lier le riz.",
+      "alternative": "Utiliser du potimarron.",
+      "storage": "Réfrigérer dans l’heure en boîte peu profonde à 4 °C maximum. Consommer sous 24 h et réchauffer à cœur si servi chaud."
     },
     {
-      "id": "wok-sesame",
-      "title": "Wok de poulet au sésame et au chou",
+      "id": "20261227-tofu-gingembre-brocoli",
+      "title": "Tofu doré au gingembre et brocoli",
       "cuisine": "Asiatique",
       "minutes": 25,
       "servings": 1,
       "ingredients": [
         {
-          "name": "Blanc de poulet",
-          "quantity": 120,
+          "name": "Tofu ferme nature",
+          "quantity": 150,
           "unit": "g"
         },
         {
-          "name": "Nouilles de riz nature",
-          "quantity": 70,
+          "name": "Brocoli",
+          "quantity": 180,
           "unit": "g"
         },
         {
-          "name": "Chou chinois",
-          "quantity": 100,
+          "name": "Riz basmati",
+          "quantity": 65,
           "unit": "g"
         },
         {
-          "name": "Carotte",
-          "quantity": 80,
+          "name": "Gingembre frais",
+          "quantity": 5,
           "unit": "g"
-        },
-        {
-          "name": "Graines de sésame",
-          "quantity": 1,
-          "unit": "c. à soupe"
         },
         {
           "name": "Huile de tournesol",
@@ -278,33 +148,95 @@
         }
       ],
       "steps": [
-        "Laver les légumes. Émincer le chou et tailler la carotte en fins rubans.",
-        "Cuire les nouilles selon le paquet puis les égoutter. Pendant ce temps, faire griller le sésame 1 min à sec dans le wok et le réserver.",
-        "Sur une planche séparée, couper le poulet en fines lanières. Laver les mains et les ustensiles.",
-        "Chauffer l’huile dans le wok et faire sauter le poulet 6 à 8 min à feu moyen-vif, jusqu’à cuisson complète à cœur.",
-        "Ajouter le chou et la carotte. Remuer à feu vif 3 min.",
-        "Ajouter les nouilles et un filet d’eau, mélanger 2 min puis terminer hors du feu avec le jus de citron vert et le sésame."
+        "Rincer le riz et le cuire dans l’eau selon le paquet, environ 12 min.",
+        "Détailler le brocoli en petites fleurettes et cuire à la vapeur 5 min.",
+        "Éponger le tofu et le couper en cubes.",
+        "Faire dorer le tofu dans l’huile 8 min à feu moyen-vif en le retournant.",
+        "Ajouter le gingembre râpé et le brocoli, remuer 2 min.",
+        "Servir sur le riz égoutté avec le jus de citron vert."
       ],
       "prepMinutes": 10,
       "cookMinutes": 15,
       "difficulty": "Facile",
-      "description": "Des nouilles sautées aux légumes croquants et au sésame grillé.",
-      "tip": "Démêler les nouilles avec une pince avant de les ajouter.",
-      "alternative": "Remplacer le poulet par des dés de tofu ferme nature.",
-      "storage": "Réfrigérer dans l’heure en boîte peu profonde à 4 °C maximum. Consommer sous 24 h.",
-      "image": "https://images.pexels.com/photos/7687528/pexels-photo-7687528.jpeg?auto=compress&cs=tinysrgb&w=900",
-      "imageSource": "https://www.pexels.com/photo/a-delicious-pasta-dish-sprinkled-with-onion-leeks-sesame-and-black-seed-7687528/"
+      "description": "Des cubes croustillants et des fleurettes croquantes.",
+      "tip": "Bien sécher le tofu avant cuisson.",
+      "alternative": "Remplacer le brocoli par du chou-fleur.",
+      "storage": "Réfrigérer dans l’heure en boîte peu profonde à 4 °C maximum. Consommer sous 24 h et réchauffer à cœur si servi chaud."
     },
     {
-      "id": "soupe-corail",
-      "title": "Soupe de lentilles corail au cumin",
+      "id": "20261227-tacos-oeuf-chou",
+      "title": "Tacos maison aux œufs et chou rouge",
+      "cuisine": "Mexicaine",
+      "minutes": 27,
+      "servings": 1,
+      "ingredients": [
+        {
+          "name": "Farine de blé",
+          "quantity": 70,
+          "unit": "g"
+        },
+        {
+          "name": "Eau",
+          "quantity": 45,
+          "unit": "ml"
+        },
+        {
+          "name": "Huile d’olive",
+          "quantity": 2,
+          "unit": "c. à café"
+        },
+        {
+          "name": "Œufs",
+          "quantity": 2,
+          "unit": "pièces"
+        },
+        {
+          "name": "Chou rouge",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "Citron vert",
+          "quantity": 0.5,
+          "unit": "pièce"
+        },
+        {
+          "name": "Paprika doux",
+          "quantity": 0.5,
+          "unit": "c. à café"
+        }
+      ],
+      "steps": [
+        "Mélanger la farine, l’eau et la moitié de l’huile puis pétrir 2 min.",
+        "Diviser en deux boules et étaler finement.",
+        "Émincer le chou et le masser avec le jus de citron vert.",
+        "Cuire chaque galette à sec 1 à 2 min par face à feu moyen-vif.",
+        "Battre les œufs avec le paprika et les brouiller dans le reste d’huile 3 à 4 min jusqu’à prise complète.",
+        "Garnir les galettes chaudes de chou et d’œufs."
+      ],
+      "prepMinutes": 12,
+      "cookMinutes": 15,
+      "difficulty": "Facile",
+      "description": "Deux galettes souples garnies d’œufs moelleux et de chou acidulé.",
+      "tip": "Couvrir les galettes d’un linge propre pour les garder souples.",
+      "alternative": "Utiliser du chou blanc.",
+      "storage": "Réfrigérer dans l’heure en boîte peu profonde à 4 °C maximum. Consommer sous 24 h et réchauffer à cœur si servi chaud."
+    },
+    {
+      "id": "20261227-pois-chiches-navet",
+      "title": "Poêlée de pois chiches et navets au curry",
       "cuisine": "Végétarienne",
       "minutes": 30,
       "servings": 1,
       "ingredients": [
         {
-          "name": "Lentilles corail",
-          "quantity": 80,
+          "name": "Pois chiches cuits sans sel ajouté",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "Navet",
+          "quantity": 150,
           "unit": "g"
         },
         {
@@ -313,104 +245,144 @@
           "unit": "g"
         },
         {
-          "name": "Oignon",
-          "quantity": 0.5,
-          "unit": "pièce"
-        },
-        {
-          "name": "Eau",
-          "quantity": 400,
-          "unit": "ml"
-        },
-        {
-          "name": "Cumin moulu",
-          "quantity": 0.5,
+          "name": "Curry pur sans sel",
+          "quantity": 1,
           "unit": "c. à café"
         },
         {
           "name": "Huile d’olive",
           "quantity": 1,
-          "unit": "c. à café"
+          "unit": "c. à soupe"
         },
         {
-          "name": "Citron",
-          "quantity": 0.25,
-          "unit": "pièce"
-        }
-      ],
-      "steps": [
-        "Rincer les lentilles à l’eau froide jusqu’à ce que l’eau soit claire.",
-        "Peler et hacher l’oignon. Éplucher et râper la carotte.",
-        "Faire fondre l’oignon et la carotte dans l’huile 4 min à feu moyen.",
-        "Ajouter le cumin et remuer 30 secondes avant de verser les lentilles et l’eau.",
-        "Porter à ébullition, puis laisser frémir environ 17 min en remuant régulièrement, jusqu’à ce que les lentilles se défassent.",
-        "Écraser légèrement à la cuillère et presser le citron au-dessus du bol."
-      ],
-      "prepMinutes": 8,
-      "cookMinutes": 22,
-      "difficulty": "Facile",
-      "description": "Une soupe épaisse et parfumée, réveillée par un trait de citron.",
-      "tip": "En préparant plusieurs portions, ajouter un peu d’eau au réchauffage pour retrouver la texture du premier jour.",
-      "alternative": "Utiliser de la courge râpée à la place de la carotte.",
-      "storage": "Réfrigérer sous 2 h en boîte fermée à 4 °C maximum. Consommer sous 48 h.",
-      "image": "https://images.pexels.com/photos/29850843/pexels-photo-29850843.jpeg?auto=compress&cs=tinysrgb&w=900",
-      "imageSource": "https://www.pexels.com/photo/warm-and-hearty-lentil-soup-in-terra-cotta-bowl-29850843/"
-    },
-    {
-      "id": "avoine-pomme",
-      "title": "Porridge aux pommes poêlées et à la cannelle",
-      "cuisine": "Végétarienne",
-      "minutes": 15,
-      "servings": 1,
-      "ingredients": [
-        {
-          "name": "Flocons d’avoine fins",
-          "quantity": 50,
+          "name": "Yaourt nature",
+          "quantity": 60,
           "unit": "g"
         },
         {
-          "name": "Lait",
-          "quantity": 220,
+          "name": "Eau",
+          "quantity": 80,
           "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Peler les légumes et les couper en dés de 1 cm.",
+        "Rincer et égoutter les pois chiches.",
+        "Chauffer l’huile et faire revenir les légumes 5 min à feu moyen.",
+        "Ajouter le curry et 80 ml d’eau, couvrir et cuire 10 min.",
+        "Ajouter les pois chiches et cuire 5 min à découvert jusqu’à tendreté.",
+        "Servir avec le yaourt nature."
+      ],
+      "prepMinutes": 10,
+      "cookMinutes": 20,
+      "difficulty": "Facile",
+      "description": "Des légumes dorés aux épices douces et une touche fraîche.",
+      "tip": "Faire légèrement griller les épices avant de verser l’eau.",
+      "alternative": "Remplacer le navet par du rutabaga.",
+      "storage": "Réfrigérer dans l’heure en boîte peu profonde à 4 °C maximum. Consommer sous 24 h et réchauffer à cœur si servi chaud."
+    },
+    {
+      "id": "20261227-porc-poire",
+      "title": "Filet de porc poêlé aux poires et thym",
+      "cuisine": "Française",
+      "minutes": 30,
+      "servings": 1,
+      "ingredients": [
+        {
+          "name": "Filet mignon de porc nature",
+          "quantity": 150,
+          "unit": "g"
         },
         {
-          "name": "Pomme",
+          "name": "Poire",
           "quantity": 1,
           "unit": "pièce"
         },
         {
-          "name": "Cannelle",
-          "quantity": 0.5,
-          "unit": "c. à café"
-        },
-        {
-          "name": "Noix nature",
-          "quantity": 10,
+          "name": "Pomme de terre",
+          "quantity": 180,
           "unit": "g"
         },
         {
-          "name": "Beurre doux",
-          "quantity": 5,
-          "unit": "g"
+          "name": "Huile d’olive",
+          "quantity": 1,
+          "unit": "c. à soupe"
+        },
+        {
+          "name": "Thym",
+          "quantity": 1,
+          "unit": "branche"
         }
       ],
       "steps": [
-        "Laver la pomme, retirer le cœur et couper la chair en quartiers fins.",
-        "Faire fondre le beurre à feu moyen et dorer les quartiers 4 min.",
-        "Les retourner, saupoudrer de cannelle et cuire encore 4 min à feu doux.",
-        "En parallèle, porter le lait à frémissement dans une petite casserole.",
-        "Verser les flocons et remuer 4 à 5 min à feu doux jusqu’à épaississement.",
-        "Verser dans un bol, ajouter les pommes et parsemer de noix concassées."
+        "Peler la pomme de terre et la couper en petits dés.",
+        "Cuire les dés à l’eau frémissante 15 min.",
+        "Couper la poire en quartiers et le porc en médaillons de 2 cm sur une planche séparée.",
+        "Faire dorer le porc dans l’huile 4 à 5 min par face, jusqu’à 63 °C à cœur, puis laisser reposer 3 min.",
+        "Faire revenir la poire et le thym dans la même poêle 5 min.",
+        "Égoutter les pommes de terre et servir avec le porc et les poires."
       ],
-      "prepMinutes": 5,
-      "cookMinutes": 10,
+      "prepMinutes": 10,
+      "cookMinutes": 20,
       "difficulty": "Facile",
-      "description": "Des pommes dorées sur des flocons d’avoine crémeux, pour le petit déjeuner.",
-      "tip": "Retirer du feu quand le porridge est encore un peu fluide, il épaissit en refroidissant.",
-      "alternative": "Essayer avec une poire ferme à la place de la pomme.",
-      "storage": "Réfrigérer dans l’heure en boîte peu profonde à 4 °C maximum. Consommer sous 24 h.",
-      "image": "https://images.pexels.com/photos/4382900/pexels-photo-4382900.jpeg?auto=compress&cs=tinysrgb&w=900",
-      "imageSource": "https://www.pexels.com/photo/a-bowl-of-oatmeal-with-apples-on-top-4382900/"
+      "description": "Un mariage sucré-salé naturel aux parfums de thym.",
+      "tip": "Choisir une poire ferme.",
+      "alternative": "Remplacer la poire par une pomme.",
+      "storage": "Réfrigérer dans l’heure en boîte peu profonde à 4 °C maximum. Consommer sous 24 h et réchauffer à cœur si servi chaud."
+    },
+    {
+      "id": "20261227-frittata-epinards",
+      "title": "Frittata aux épinards et oignon rouge",
+      "cuisine": "Italienne",
+      "minutes": 23,
+      "servings": 1,
+      "ingredients": [
+        {
+          "name": "Œufs",
+          "quantity": 2,
+          "unit": "pièces"
+        },
+        {
+          "name": "Épinards frais",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "name": "Oignon rouge",
+          "quantity": 0.5,
+          "unit": "pièce"
+        },
+        {
+          "name": "Pomme de terre",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "name": "Huile d’olive",
+          "quantity": 1,
+          "unit": "c. à soupe"
+        },
+        {
+          "name": "Poivre noir",
+          "quantity": 2,
+          "unit": "tours"
+        }
+      ],
+      "steps": [
+        "Peler la pomme de terre et la râper grossièrement.",
+        "Laver les épinards et émincer l’oignon.",
+        "Faire revenir la pomme de terre et l’oignon dans l’huile 7 min à feu moyen en remuant.",
+        "Ajouter les épinards et cuire 2 min.",
+        "Battre les œufs avec le poivre et verser sur les légumes.",
+        "Couvrir et cuire à feu doux 5 à 6 min jusqu’à ce que les œufs soient entièrement pris."
+      ],
+      "prepMinutes": 8,
+      "cookMinutes": 15,
+      "difficulty": "Facile",
+      "description": "Une omelette épaisse aux légumes fondants.",
+      "tip": "Utiliser une petite poêle antiadhésive.",
+      "alternative": "Remplacer les épinards par des blettes émincées.",
+      "storage": "Réfrigérer dans l’heure en boîte peu profonde à 4 °C maximum. Consommer sous 24 h et réchauffer à cœur si servi chaud."
     }
   ]
 }
